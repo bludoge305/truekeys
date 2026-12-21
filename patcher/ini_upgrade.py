@@ -169,16 +169,16 @@ def upgrade(ini_path, new_text, previous_dir, dry_run=False, say=print):
     user = parse(user_text)
     new = parse(new_text)
     if same_bindings(user, new):
-        say(f'{ini_path}: up to date')
+        say(f'{ini_path}：已是最新')
         return 'current'
     defaults = load_defaults(previous_dir, new_text)
     name, base_text = max(defaults, key=lambda d: common(user, parse(d[1])))
     merged, kept = merge(user_text, base_text, new_text)
     if same_bindings(parse(merged), user) and name == 'current':
-        say(f'{ini_path}: your changes are all there is to keep; nothing to add')
+        say(f'{ini_path}：你的改动都已保留，无需添加新内容')
         return 'current'
-    say(f'{ini_path}: started from default {name}; '
-        + (f'keeping your changes to {sum(len(k) for _, k in kept)} key(s):' if kept else 'no changes of yours to keep'))
+    say(f'{ini_path}：起始默认版本为 {name}；'
+        + (f'已保留你对 {sum(len(k) for _, k in kept)} 个按键的改动：' if kept else '没有需要保留的改动'))
     for section, keys in kept:
         say(f'  [{section}] ' + ' '.join(keys))
     if dry_run:
@@ -192,7 +192,7 @@ def upgrade(ini_path, new_text, previous_dir, dry_run=False, say=print):
     with open(tmp, 'w', encoding='utf-8', newline='') as f:
         f.write(merged)
     os.replace(tmp, ini_path)
-    say(f'{ini_path}: upgraded to the new default (the old file is {os.path.basename(backup)})')
+    say(f'{ini_path}：已升级到新的默认配置（旧文件为 {os.path.basename(backup)}）')
     return 'upgraded'
 
 
@@ -200,14 +200,14 @@ def main():
     here = os.path.dirname(os.path.abspath(__file__))
     root = os.path.dirname(here)
     find = lambda *c: next((os.path.join(root, *p) for p in c if os.path.exists(os.path.join(root, *p))), os.path.join(root, *c[0]))
-    ap = argparse.ArgumentParser(description='Upgrades a truekeys.ini to the new default, keeping your changes.')
-    ap.add_argument('ini', help='your truekeys.ini (next to the game)')
+    ap = argparse.ArgumentParser(description='将 truekeys.ini 升级到新的默认配置，并保留你的改动。')
+    ap.add_argument('ini', help='你的 truekeys.ini（位于游戏旁）')
     ap.add_argument('--default', default=find(('config', 'truekeys.ini'), ('truekeys.ini',)))
     ap.add_argument('--previous', default=find(('config', 'previous'), ('previous',)))
-    ap.add_argument('--dry-run', action='store_true', help='only say what would change')
+    ap.add_argument('--dry-run', action='store_true', help='仅显示将会发生的改动')
     a = ap.parse_args()
     if os.path.abspath(a.ini) == os.path.abspath(a.default):
-        sys.exit('that is the default file itself; give the one next to the game')
+        sys.exit('这是默认文件本身；请提供游戏旁的 truekeys.ini')
     upgrade(a.ini, read(a.default), a.previous, a.dry_run)
 
 

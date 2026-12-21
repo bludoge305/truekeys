@@ -25,7 +25,7 @@ pub fn atomic_write(path: &Path, data: &[u8]) -> std::io::Result<()> {
         }
     }
     let _ = std::fs::remove_file(&tmp);
-    Err(last.unwrap_or_else(|| std::io::Error::other("rename failed")))
+    Err(last.unwrap_or_else(|| std::io::Error::other("重命名失败")))
 }
 
 /// The file's text, with `\0`-free UTF-8 (lossy) and a size limit; None when missing.

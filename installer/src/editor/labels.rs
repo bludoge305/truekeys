@@ -24,13 +24,13 @@ impl Category {
 
     pub fn name(self) -> &'static str {
         match self {
-            Category::Move => "Movement",
-            Category::Action => "Actions",
-            Category::Combat => "Combat",
-            Category::Vehicle => "Vehicle",
-            Category::Camera => "Camera and HUD",
-            Category::Menu => "Menus and UI",
-            Category::Other => "Other",
+            Category::Move => "移动",
+            Category::Action => "动作",
+            Category::Combat => "战斗",
+            Category::Vehicle => "载具",
+            Category::Camera => "镜头与界面",
+            Category::Menu => "菜单与界面",
+            Category::Other => "其他",
         }
     }
 
@@ -151,20 +151,20 @@ pub fn control_by_id(id: &str) -> Option<&'static ControlDef> {
 /// The readable name and category of a `@GROUP` used in a section.
 pub fn group_label(word: &str) -> Option<(&'static str, Category)> {
     Some(match word.to_ascii_uppercase().as_str() {
-        "@LS_UP" => ("Move forward", Move),
-        "@LS_DOWN" => ("Move backward", Move),
-        "@LS_LEFT" => ("Move left", Move),
-        "@LS_RIGHT" => ("Move right", Move),
-        "@STEER_LEFT" => ("Steer left", Vehicle),
-        "@STEER_RIGHT" => ("Steer right", Vehicle),
-        "@PITCH_DOWN" => ("Aircraft pitch down", Vehicle),
-        "@PITCH_UP" => ("Aircraft pitch up", Vehicle),
-        "@ROLL_LEFT" => ("Aircraft roll left", Vehicle),
-        "@ROLL_RIGHT" => ("Aircraft roll right", Vehicle),
-        "@LEAN_FORWARD" => ("Lean forward", Vehicle),
-        "@LEAN_BACK" => ("Lean back", Vehicle),
-        "@ACCEPT" => ("Accept", Menu),
-        "@BACK" => ("Back", Menu),
+        "@LS_UP" => ("向前移动", Move),
+        "@LS_DOWN" => ("向后移动", Move),
+        "@LS_LEFT" => ("向左移动", Move),
+        "@LS_RIGHT" => ("向右移动", Move),
+        "@STEER_LEFT" => ("向左转向", Vehicle),
+        "@STEER_RIGHT" => ("向右转向", Vehicle),
+        "@PITCH_DOWN" => ("飞机俯冲", Vehicle),
+        "@PITCH_UP" => ("飞机拉升", Vehicle),
+        "@ROLL_LEFT" => ("飞机左滚", Vehicle),
+        "@ROLL_RIGHT" => ("飞机右滚", Vehicle),
+        "@LEAN_FORWARD" => ("前倾", Vehicle),
+        "@LEAN_BACK" => ("后倾", Vehicle),
+        "@ACCEPT" => ("确认", Menu),
+        "@BACK" => ("返回", Menu),
         _ => return None,
     })
 }
@@ -191,7 +191,7 @@ pub fn prettify_raw(word: &str) -> String {
         }
     }
     if let Some(hex) = w.strip_prefix("ID_").filter(|h| !h.is_empty() && h.bytes().all(|c| c.is_ascii_hexdigit())) {
-        return format!("Unnamed action {}", hex.to_ascii_uppercase());
+        return format!("未命名动作 {}", hex.to_ascii_uppercase());
     }
     let s = w.to_ascii_lowercase().replace('_', " ");
     let s = s.trim();
@@ -238,12 +238,12 @@ mod tests {
     #[test]
     fn names_read_well() {
         // From the name alone, and through the action catalogue.
-        assert_eq!(prettify_raw("VEH_PUSHBIKE_FRONT_BRAKE"), "Pushbike front brake");
-        assert_eq!(prettify_raw("ID_2a6"), "Unnamed action 2A6");
+        assert_eq!(prettify("VEH_PUSHBIKE_FRONT_BRAKE"), "自行车前刹");
+        assert_eq!(prettify_raw("ID_2a6"), "未命名动作 2A6");
         assert_eq!(prettify_raw("INPUT_MOVE_UD*-1"), "Move ud");
-        assert_eq!(prettify("VEH_PUSHBIKE_FRONT_BRAKE"), "Pushbike front brake");
-        assert_eq!(prettify("INPUT_MOVE_UD*-1"), "Move up / down");
-        assert_eq!(prettify("ID_2A6"), "Unnamed 2A6");
+        
+        assert_eq!(prettify("INPUT_MOVE_UD*-1"), "上下移动");
+        assert_eq!(prettify("ID_2A6"), "未命名 2A6");
         assert_eq!(class_of_word("VEH_FLY_YAW_LEFT"), Some("air"));
         assert_eq!(class_of_word("JUMP"), None);
         assert_eq!(control_of_word("dive").map(|c| c.id), Some("crouch"));

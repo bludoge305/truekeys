@@ -19,18 +19,18 @@ pub fn standin() -> Result<&'static [u8], String> {
 
 #[cfg(windows)]
 fn load() -> Result<Vec<u8>, String> {
-    let exe = std::env::current_exe().map_err(|e| format!("can't find the installer's own folder: {e}"))?;
+    let exe = std::env::current_exe().map_err(|e| format!("找不到安装器所在文件夹：{e}"))?;
     let path = exe.with_file_name(STANDIN_FILE);
     let missing = || {
         format!(
-            "{STANDIN_FILE} isn't next to the installer ({}). Extract the whole release zip to a folder first, then run the installer from there",
+            "安装器旁边没有 {STANDIN_FILE}（{}）。请先将整个发布 zip 解压到文件夹，再从那里运行安装器",
             path.parent().map(|p| p.display().to_string()).unwrap_or_default()
         )
     };
     let dll = std::fs::read(&path).map_err(|_| missing())?;
     if dll.len() != STANDIN_LEN || crate::hash::bytes(&dll).map_err(|e| e.to_string())? != STANDIN_SHA256 {
         return Err(format!(
-            "{STANDIN_FILE} next to the installer isn't the one from this release (damaged, or from another version). Download the release zip again and extract all of it"
+            "安装器旁的 {STANDIN_FILE} 不是此发行版的文件（可能已损坏，或来自其他版本）。请重新下载发布 zip 并完整解压"
         ));
     }
     Ok(dll)
@@ -52,5 +52,5 @@ fn inflate(deflated: &[u8], len: usize) -> Result<Vec<u8>, String> {
     miniz_oxide::inflate::decompress_to_vec_with_limit(deflated, len)
         .ok()
         .filter(|dll| dll.len() == len)
-        .ok_or_else(|| "the truekeys DLL inside the installer is damaged".into())
+        .ok_or_else(|| "安装器内置的 truekeys DLL 已损坏".into())
 }

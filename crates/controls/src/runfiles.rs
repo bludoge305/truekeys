@@ -32,7 +32,7 @@ pub const STATUS_EVERY_MS: u64 = 5000;
 /// that a save was taken and whether it had problems, with the log off.
 pub fn status_text(loads: u32, notes: &[String]) -> String {
     let mut t = alloc::format!(
-        "# truekeys status: replaced each time truekeys.ini is read, and every few seconds while the game runs.\nversion {}\nloads {loads}\nproblems {}\n",
+        "# truekeys 状态：每次读取 truekeys.ini 时重写，游戏运行期间每隔几秒重写一次。\nversion {}\nloads {loads}\nproblems {}\n",
         env!("CARGO_PKG_VERSION"),
         notes.len()
     );

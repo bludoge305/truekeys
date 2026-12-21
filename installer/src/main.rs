@@ -33,7 +33,7 @@ fn main() -> eframe::Result<()> {
         attach_console();
         match fonts::system() {
             Ok(defs) => println!("{:?}", defs.families),
-            Err(e) => eprintln!("error: {e}"),
+            Err(e) => eprintln!("错误：{e}"),
         }
         return Ok(());
     }
@@ -42,23 +42,23 @@ fn main() -> eframe::Result<()> {
         let dir = Path::new(dir);
         let mut log = Vec::new();
         let config = pengvin::config();
-        let usage = "--install, --uninstall or --status, then the game folder; after --install's: --pengvin or --no-pengvin, --vodka or --no-vodka";
+        let usage = "--install、--uninstall 或 --status，后接游戏文件夹；--install 后还可加：--pengvin 或 --no-pengvin、--vodka 或 --no-vodka";
         let result = match (flag.as_str(), rest) {
             ("--install", options) => install_options(options).and_then(|(pengvin, vodka)| {
                 if cfg!(windows) && pengvin == Some(true) {
-                    return Err("PengVIn is a Linux host: use the Linux installer".into());
+                    return Err("PengVIn 是 Linux 宿主：请使用 Linux 安装器".into());
                 }
                 core::install(dir, pengvin, vodka, config.as_deref(), &mut log)
             }),
             ("--uninstall", []) => core::uninstall(dir, config.as_deref(), &mut log),
             ("--status", []) => core::inspect(dir).map(|s| log.push(ui::install::describe(&s).0)).map_err(|e| e.to_string()),
-            (_, rest) => Err(format!("unknown option {} ({usage})", rest.first().map_or(flag.as_str(), String::as_str))),
+            (_, rest) => Err(format!("未知选项 {}（{usage}）", rest.first().map_or(flag.as_str(), String::as_str))),
         };
         for line in &log {
             println!("{line}");
         }
         if let Err(e) = result {
-            eprintln!("error: {e}");
+            eprintln!("错误：{e}");
             std::process::exit(1);
         }
         return Ok(());
@@ -84,7 +84,7 @@ fn main() -> eframe::Result<()> {
             if let Err(e) = fonts::install(&cc.egui_ctx) {
                 rfd::MessageDialog::new()
                     .set_title("truekeys")
-                    .set_description(format!("Can't show the window: {e}.\n\nThe command line works without it: truekeys --install <game folder>"))
+                    .set_description(format!("无法显示窗口：{e}。\n\n命令行无需窗口也能使用：truekeys --install <游戏文件夹>"))
                     .set_level(rfd::MessageLevel::Error)
                     .show();
                 return Err(e.into());
@@ -120,7 +120,7 @@ fn install_options(options: &[String]) -> Result<(Option<bool>, Option<bool>), S
             "--no-pengvin" => pengvin = Some(false),
             "--vodka" => vodka = Some(true),
             "--no-vodka" => vodka = Some(false),
-            _ => return Err(format!("unknown option {o} (after --install's folder: --pengvin or --no-pengvin, --vodka or --no-vodka)")),
+            _ => return Err(format!("未知选项 {o}（--install 的文件夹之后可加：--pengvin 或 --no-pengvin、--vodka 或 --no-vodka）")),
         }
     }
     Ok((pengvin, vodka))

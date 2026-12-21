@@ -78,12 +78,12 @@ impl Shared {
     /// `profile`: the profile this applies, which becomes the active one.
     pub fn apply(&mut self, text: String, label: &str, profile: Option<String>) {
         if self.job.is_some() {
-            self.toast("Wait a moment: the last save isn't finished.", false);
+            self.toast("请稍等：上一次保存还没完成。", false);
             return;
         }
         let folder = self.settings.game_folder.trim();
         if folder.is_empty() {
-            self.toast("Choose the game folder first (Install tab).", false);
+            self.toast("请先选择游戏文件夹（安装标签页）。", false);
             return;
         }
         let req = Request {
@@ -148,7 +148,7 @@ impl Shared {
             return;
         }
         if let Some(text) = self.pending() {
-            let label = format!("{} (native keys)", self.settings.pending_label);
+            let label = format!("{}（原生按键）", self.settings.pending_label);
             self.apply(text, &label, None);
         }
     }
@@ -167,7 +167,7 @@ impl Shared {
     pub fn hotkey_problem(&self, text: &str) -> Option<String> {
         let h = self.hotkeys.as_ref()?;
         if !h.available() && !text.is_empty() {
-            return Some("Hotkeys aren't available here (Linux: they need X11 or XWayland).".into());
+            return Some("此处无法使用全局热键（Linux 上需要 X11 或 XWayland）。".into());
         }
         h.failed.get(text).cloned()
     }
@@ -181,7 +181,7 @@ impl Shared {
         let Some(p) = self.profiles.get(id).cloned() else { return };
         match self.profiles.text(id) {
             Some(text) => self.apply(text, &p.name, Some(p.id)),
-            None => self.toast(format!("Couldn't read the preset {}.", p.name), false),
+            None => self.toast(format!("无法读取预设 {}。", p.name), false),
         }
     }
 
@@ -198,10 +198,10 @@ impl Shared {
     pub fn restore_latest(&mut self) {
         match backups::list(&self.backups_dir()).first() {
             Some(b) => match files::read_text(&b.path) {
-                Some(text) => self.apply(text, "Last backup", None),
-                None => self.toast("Couldn't read the newest backup.", false),
+                Some(text) => self.apply(text, "最近的备份", None),
+                None => self.toast("无法读取最新的备份。", false),
             },
-            None => self.toast("There's no backup to go back to yet.", false),
+            None => self.toast("还没有可以恢复的备份。", false),
         }
     }
 
@@ -212,7 +212,7 @@ impl Shared {
                 Action::Profile(id) => self.apply_profile(&id),
                 Action::Cycle => match self.profiles.next_after(&self.settings.active_profile).map(|p| p.id.clone()) {
                     Some(id) => self.apply_profile(&id),
-                    None => self.toast("There are no profiles to switch between.", false),
+                    None => self.toast("没有可切换的配置。", false),
                 },
                 Action::Restore => self.restore_latest(),
             }
@@ -227,7 +227,7 @@ impl Shared {
         if self.was_running != Some(self.running) {
             let first = self.was_running.is_none();
             if !first {
-                self.toast(if self.running { "The game started." } else { "The game closed." }, true);
+                self.toast(if self.running { "游戏已启动。" } else { "游戏已关闭。" }, true);
             }
             self.was_running = Some(self.running);
             if !self.running {
@@ -238,7 +238,7 @@ impl Shared {
 
     pub fn save_settings(&mut self) {
         if let Err(e) = self.settings.save(&self.data_dir) {
-            self.toast(format!("Couldn't save the app's settings: {e}"), false);
+            self.toast(format!("无法保存应用设置：{e}"), false);
         }
     }
 
@@ -397,7 +397,7 @@ impl App {
             ui.add_space(4.0);
             logo::show(ui, logo::Kind::Bar).on_hover_text(format!("truekeys {}", env!("CARGO_PKG_VERSION")));
             ui.add_space(16.0);
-            for (tab, name) in [(Tab::Install, "Install"), (Tab::Bindings, "Bindings"), (Tab::Settings, "Settings")] {
+            for (tab, name) in [(Tab::Install, "安装"), (Tab::Bindings, "按键绑定"), (Tab::Settings, "设置")] {
                 if tab_button(ui, name, self.tab == tab).clicked() {
                     self.tab = tab;
                 }
@@ -410,11 +410,11 @@ impl App {
                 }
                 let folder = !self.shared.settings.game_folder.trim().is_empty();
                 if self.shared.running {
-                    theme::pill(ui, "Game running", theme::GOOD).on_hover_text("Saved changes go live in the game within a second.");
+                    theme::pill(ui, "游戏运行中", theme::GOOD).on_hover_text("保存的改动会在一秒内生效到游戏中。");
                 } else if folder {
-                    theme::pill(ui, "Game closed", theme::FAINT);
+                    theme::pill(ui, "游戏未运行", theme::FAINT);
                 } else {
-                    theme::pill(ui, "No game folder", theme::WARN);
+                    theme::pill(ui, "未设置游戏文件夹", theme::WARN);
                 }
             });
         });
@@ -438,22 +438,22 @@ impl App {
         }
         egui::Modal::new(egui::Id::new("confirm-close")).show(ctx, |ui| {
             ui.set_width(380.0);
-            ui.label(RichText::new("Save your changes?").size(18.0).strong());
+            ui.label(RichText::new("要保存改动吗？").size(18.0).strong());
             ui.add_space(4.0);
-            ui.label(theme::muted("Your bindings have changes that aren't in truekeys.ini yet."));
+            ui.label(theme::muted("你的按键绑定有尚未写入 truekeys.ini 的改动。"));
             ui.add_space(14.0);
             ui.horizontal(|ui| {
-                if ui.add(theme::primary("Save and close")).clicked() {
+                if ui.add(theme::primary("保存并关闭")).clicked() {
                     self.bindings.save(&mut self.shared);
                     self.closing = true;
                     self.confirm_close = false;
                 }
-                if ui.button("Close without saving").clicked() {
+                if ui.button("不保存并关闭").clicked() {
                     self.closing = true;
                     self.confirm_close = false;
                     ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
                 }
-                if ui.button("Keep editing").clicked() {
+                if ui.button("继续编辑").clicked() {
                     self.confirm_close = false;
                 }
             });

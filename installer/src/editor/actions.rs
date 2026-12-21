@@ -140,21 +140,20 @@ mod tests {
         assert_eq!(find("jump").unwrap().index, find("JUMP").unwrap().index);
         assert!(find("NOT_AN_ACTION").is_none());
         assert_eq!(find("ID_132").unwrap().name, "VEH_ARTICULATED_ARM_MOVE_UD");
-        // A label is the name in plain words: no invented names.
-        assert_eq!(find("PICKUP").unwrap().label, "Pickup");
-        assert_eq!(find("VEH_CAR_ACCELERATE").unwrap().label, "Car accelerate");
-        assert_eq!(find("LOOK_UP_ONLY").unwrap().label, "Look up");
-        assert_eq!(find("ID_34B").unwrap().label, "Unnamed 34B");
+        // 标签为中文显示名；原始动作名仍保留在 name 字段中。
+        assert_eq!(find("PICKUP").unwrap().label, "拾取");
+        assert_eq!(find("VEH_CAR_ACCELERATE").unwrap().label, "汽车加速");
+        assert_eq!(find("LOOK_UP_ONLY").unwrap().label, "向上看");
+        assert_eq!(find("ID_34B").unwrap().label, "未命名 34B");
         for a in all().iter().filter(|a| a.named) {
-            let plain: String = a.label.to_ascii_lowercase().chars().filter(char::is_ascii_alphanumeric).collect();
-            let last = a.name.split('_').skip(1).filter(|w| *w != "ONLY" && w.len() > 2).last().unwrap_or("").to_ascii_lowercase();
-            assert!(last.is_empty() || plain.contains(&last) || matches!(last.as_str(), "alternate" | "prev" | "rup" | "rdown" | "rleft" | "rright" | "cam" | "dpad" | "poi" | "cyclemarkerleft" | "cyclemarkerright" | "toggletime"), "{} -> {}", a.name, a.label);
+            assert!(!a.label.trim().is_empty(), "{} has an empty label", a.name);
+            assert!(a.label.chars().any(|c| c >= '\u{4e00}' && c <= '\u{9fff}'), "{} -> {}", a.name, a.label);
         }
         // Descriptions only where truekeys uses the action; no default keys in them.
         assert!(all().iter().all(|a| !a.purpose.contains("LShift") && !a.purpose.contains("native F")), "a description names a default key");
         assert_eq!(find("SELECT_WEAPON_SHOTGUN").unwrap().control, GameControl::None);
         assert_eq!(find("JUMP").unwrap().control, GameControl::Mapped);
-        let s = search("accelerate", &["vehicle"]);
+        let s = search("加速", &["vehicle"]);
         assert!(s.iter().any(|a| a.name == "VEH_ACCELERATE"), "{:?}", s.iter().map(|a| &a.name).collect::<Vec<_>>());
     }
 }

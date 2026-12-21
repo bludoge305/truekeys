@@ -14,7 +14,7 @@ use super::model::{action_of, alias_target, key_option_in, primary, state, state
 pub type OpResult = Result<(Doc, Vec<String>), String>;
 
 fn st(state_id: &str) -> Result<&'static State, String> {
-    state(state_id).ok_or_else(|| format!("no state {state_id}"))
+    state(state_id).ok_or_else(|| format!("没有状态 {state_id}"))
 }
 
 /// An action word's bare name (for matching), upper case.
@@ -48,7 +48,7 @@ pub fn set_bind(doc: &Doc, section: &str, key: &str, value: &str) -> OpResult {
         d.edit_bind(b.idx, None, Some(value))?;
         return Ok((d, Vec::new()));
     }
-    let at = end_of_section(doc, section).ok_or_else(|| format!("no [{section}] section in this file"))?;
+    let at = end_of_section(doc, section).ok_or_else(|| format!("此文件中没有 [{section}] 分区"))?;
     d.insert_lines(at, &[format_bind(&k, value)]);
     Ok((d, Vec::new()))
 }
@@ -69,10 +69,10 @@ pub enum AddTo {
 /// line (or a new one); the action leaves any other key's [native] line, since the game takes
 /// one key per action.
 pub fn add_action(doc: &Doc, state_id: &str, key: &str, action: &str, to: AddTo) -> OpResult {
-    let k = canon_key(key).ok_or_else(|| format!("\"{key}\" is not a key the game knows"))?;
+    let k = canon_key(key).ok_or_else(|| format!("“{key}”不是游戏认识的按键"))?;
     let word = action.trim().trim_start_matches("INPUT_").to_string();
     if word.is_empty() || !word.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
-        return Err(format!("\"{action}\" is not an action name"));
+        return Err(format!("“{action}”不是有效的动作名称"));
     }
     let up = word.to_ascii_uppercase();
     let m = Model::build(doc);
@@ -89,27 +89,27 @@ pub fn add_action(doc: &Doc, state_id: &str, key: &str, action: &str, to: AddTo)
                     } else {
                         d.edit_bind(n.idx, None, Some(&keep.join(" ")))?;
                     }
-                    notes.push(format!("{} was on {}: moved, the game takes one key per native action", prettify(&word), key_label(&n.key)));
+                    notes.push(format!("{} 原在 {} 上：已移动，游戏为每个原生动作只保留一个按键", prettify(&word), key_label(&n.key)));
                 }
             }
             let m = Model::build(&d);
             if let Some(n) = m.native.iter().rev().find(|n| key_eq(&n.key, &k) && !n.generated) {
                 if n.words.iter().any(|w| action_of(w).as_deref() == Some(up.as_str())) {
-                    return Ok((doc.clone(), vec![format!("{} already has it", key_label(&k))]));
+                    return Ok((doc.clone(), vec![format!("{} 已有此动作", key_label(&k))]));
                 }
                 let value = format!("{} {word}", n.words.join(" "));
                 d.edit_bind(n.idx, None, Some(&value))?;
             } else {
-                let at = m.native.iter().filter(|n| !n.generated).map(|n| n.idx + 1).max().or_else(|| end_of_section(&d, "native")).ok_or("this file has no [native] section")?;
+                let at = m.native.iter().filter(|n| !n.generated).map(|n| n.idx + 1).max().or_else(|| end_of_section(&d, "native")).ok_or("此文件没有 [native] 分区")?;
                 d.insert_lines(at, &[format_bind(&k, &word)]);
             }
-            notes.push("Native keys change when the game starts: restart it to use this one.".into());
+            notes.push("原生按键在游戏启动时生效：请重启游戏以使用此改动。".into());
         }
         AddTo::Section => {
-            let st = state(state_id).ok_or("unknown state")?;
+            let st = state(state_id).ok_or("未知状态")?;
             let own = st.sections[0];
             if m.section(own).is_none() {
-                return Err(format!("this file has no [{own}] section"));
+                return Err(format!("此文件没有 [{own}] 分区"));
             }
             let mine = m.section(own).and_then(|s| s.binds.iter().rev().find(|b| key_eq(&b.key, &k)).cloned());
             let mut words: Vec<String> = match &mine {
@@ -121,7 +121,7 @@ pub fn add_action(doc: &Doc, state_id: &str, key: &str, action: &str, to: AddTo)
                 }
             };
             if words.iter().any(|w| action_of(w).as_deref() == Some(up.as_str())) {
-                return Ok((doc.clone(), vec![format!("{} already does that here", key_label(&k))]));
+                return Ok((doc.clone(), vec![format!("{} 在这里已经执行该操作", key_label(&k))]));
             }
             words.push(word);
             let (nd, n) = set_bind(&d, own, &k, &words.join(" "))?;
@@ -163,9 +163,9 @@ pub fn set_option(doc: &Doc, section: &str, key: &str, value: &str) -> OpResult 
         d.edit_bind(o.idx, None, Some(value))?;
         return Ok((d, Vec::new()));
     }
-    let at = end_of_section(doc, section).ok_or_else(|| format!("no [{section}] section in this file"))?;
+    let at = end_of_section(doc, section).ok_or_else(|| format!("此文件中没有 [{section}] 分区"))?;
     d.insert_lines(at, &[format_bind(key, value)]);
-    Ok((d, vec![format!("added {key} to [{section}]")]))
+    Ok((d, vec![format!("已将 {key} 添加到 [{section}]")]))
 }
 
 pub fn get_option(model: &Model, section: &str, key: &str) -> Option<String> {
@@ -206,12 +206,12 @@ pub fn move_native_words(doc: &Doc, from: &str, to: &str, words: &[String]) -> R
             let (d2, count) = retarget_aliases(&d, from, to);
             d = d2;
             if count > 0 {
-                notes.push(format!("{count} alias{} of {from} now point at {to}", if count == 1 { "" } else { "es" }));
+                notes.push(format!("{count} 个指向 {from} 的别名现在改为指向 {to}"));
             }
         } else {
             let aliases = after.sections.iter().flat_map(|s| &s.binds).filter(|b| b.words.iter().any(|w| alias_word_target(w).is_some_and(|k| key_eq(&k, from)))).count();
             if aliases > 0 {
-                notes.push(format!("{aliases} alias{} still point at {from}, which keeps other actions", if aliases == 1 { "" } else { "es" }));
+                notes.push(format!("{aliases} 个别名仍指向 {from}，它仍保留其他动作"));
             }
         }
     }
@@ -291,7 +291,7 @@ pub fn words_of_control(c: &Control) -> Vec<String> {
 /// Moves a control (everything that belongs to it) from one key to another in a state.
 pub fn move_control(doc: &Doc, state_id: &str, control: &Control, from: &str, to: &str) -> OpResult {
     let state = st(state_id)?;
-    let Some(target) = canon_key(to) else { return Ok((doc.clone(), vec![format!("\"{to}\" is not a key the game knows")])) };
+    let Some(target) = canon_key(to) else { return Ok((doc.clone(), vec![format!("“{to}”不是游戏认识的按键")])) };
     if key_eq(from, &target) {
         return Ok((doc.clone(), Vec::new()));
     }
@@ -308,7 +308,7 @@ pub fn move_control(doc: &Doc, state_id: &str, control: &Control, from: &str, to
 fn move_section_bind(doc: &Doc, state: &State, control: &Control, from: &str, to: &str) -> OpResult {
     let own = state.sections[0];
     let m = Model::build(doc);
-    let sec = m.section(own).ok_or_else(|| format!("this file has no [{own}] section"))?;
+    let sec = m.section(own).ok_or_else(|| format!("此文件没有 [{own}] 分区"))?;
     let mut notes = Vec::new();
     if control.section.as_deref() == Some(own) {
         let line = control.lines[0];
@@ -316,18 +316,18 @@ fn move_section_bind(doc: &Doc, state: &State, control: &Control, from: &str, to
         let mut d = doc.clone();
         d.edit_bind(line, Some(to), None)?; // renamed in place: spacing and comment stay
         if !clash.is_empty() {
-            notes.push(format!("{} had its own line in [{own}]: it is replaced", key_label(to)));
+            notes.push(format!("{} 在 [{own}] 中有自己的绑定行：已被替换", key_label(to)));
             d.remove_lines(&clash);
         }
         if m.parent_binds(own, &canon_key(from).unwrap_or_default()) {
-            notes.push(format!("{} now falls back to the parent section's binding there", key_label(from)));
+            notes.push(format!("{} 现在改由上级分区的绑定接管", key_label(from)));
         }
         return Ok((d, notes));
     }
     // inherited: the change goes into this state's own section; the parent stays as it is
     let (d, _) = set_bind(doc, own, from, "")?;
     let (d, _) = set_bind(&d, own, to, &control.words.join(" "))?;
-    notes.push(format!("written into [{own}] only; [{}] is unchanged", control.section.as_deref().unwrap_or("?")));
+    notes.push(format!("仅写入 [{own}]；[{}] 保持不变", control.section.as_deref().unwrap_or("?")));
     Ok((d, notes))
 }
 
@@ -392,7 +392,7 @@ pub fn clear_control(doc: &Doc, state_id: &str, control: &Control, key: &str) ->
         let mut d = doc.clone();
         if parent_has {
             d.edit_bind(control.lines[0], None, Some(""))?;
-            return Ok((d, vec![format!("{} stays unbound here (blocks the parent section's binding)", key_label(&k))]));
+            return Ok((d, vec![format!("{} 在此保持未绑定（阻止上级分区的绑定生效）", key_label(&k))]));
         }
         d.remove_lines(&[control.lines[0]]);
         return Ok((d, Vec::new()));
@@ -412,7 +412,7 @@ pub fn remove_row(doc: &Doc, state_id: &str, key: &str, row: &Row) -> OpResult {
         (_, RowKind::Also(_)) => Ok((doc.clone(), Vec::new())),
         (RowSrc::Option { name }, _) => {
             let (d, mut notes) = set_option(doc, "options", name, "")?;
-            notes.push(format!("{} is off until it gets a key again", option_label(name)));
+            notes.push(format!("{}已关闭，重新指定按键后才会恢复", option_label(name)));
             Ok((d, notes))
         }
         (RowSrc::Native, RowKind::Action(a)) => clear_native_words(doc, &k, std::slice::from_ref(a)),
@@ -420,7 +420,7 @@ pub fn remove_row(doc: &Doc, state_id: &str, key: &str, row: &Row) -> OpResult {
             let users = Model::build(doc).sections.iter().flat_map(|s| &s.binds).filter(|b| b.words.iter().any(|w| alias_target(w).is_some_and(|t| t == *hk))).count();
             let (d, mut notes) = clear_native_words(doc, hk, std::slice::from_ref(a))?;
             if users > 1 {
-                notes.push(format!("{} is on the hidden key {hk}, so it leaves the {users} lines that press it", prettify(a)));
+                notes.push(format!("{} 位于隐藏键 {hk} 上，因此会从 {users} 个按下它的绑定行中移除", prettify(a)));
             }
             Ok((d, notes))
         }
@@ -450,7 +450,7 @@ pub fn remove_row(doc: &Doc, state_id: &str, key: &str, row: &Row) -> OpResult {
 /// an action behind a hidden key becomes a plain action of `to` in this state.
 pub fn move_row(doc: &Doc, state_id: &str, from: &str, row: &Row, to: &str) -> OpResult {
     let state = st(state_id)?;
-    let Some(to) = canon_key(to) else { return Ok((doc.clone(), vec![format!("\"{to}\" is not a key the game knows")])) };
+    let Some(to) = canon_key(to) else { return Ok((doc.clone(), vec![format!("“{to}”不是游戏认识的按键")])) };
     if key_eq(from, &to) {
         return Ok((doc.clone(), Vec::new()));
     }
@@ -491,7 +491,7 @@ fn append_words(doc: &Doc, st: &'static State, key: &str, add: &[String]) -> OpR
     let own = st.sections[0];
     let m = Model::build(doc);
     if m.section(own).is_none() {
-        return Err(format!("this file has no [{own}] section"));
+        return Err(format!("此文件没有 [{own}] 分区"));
     }
     let mine = m.section(own).and_then(|s| s.binds.iter().rev().find(|b| key_eq(&b.key, key)).cloned());
     let mut words: Vec<String> = match &mine {
@@ -504,7 +504,7 @@ fn append_words(doc: &Doc, st: &'static State, key: &str, add: &[String]) -> OpR
     let mut notes = Vec::new();
     for w in add {
         if words.iter().any(|x| x.eq_ignore_ascii_case(w)) {
-            notes.push(format!("{} already does that here", key_label(key)));
+            notes.push(format!("{} 在这里已经执行该操作", key_label(key)));
             continue;
         }
         words.push(w.clone());
@@ -517,7 +517,7 @@ fn append_words(doc: &Doc, st: &'static State, key: &str, add: &[String]) -> OpR
 /// Takes everything a key does in a state off it.
 pub fn clear_key(doc: &Doc, state_id: &str, key: &str) -> OpResult {
     let state = st(state_id)?;
-    let k = canon_key(key).ok_or_else(|| format!("\"{key}\" is not a key the game knows"))?;
+    let k = canon_key(key).ok_or_else(|| format!("“{key}”不是游戏认识的按键"))?;
     let first = state_view(&Model::build(doc), state);
     let ids: Vec<Control> = first.keys.get(&k).map(|s| s.controls.iter().filter(|c| !c.blocked).cloned().collect()).unwrap_or_default();
     let mut d = doc.clone();
@@ -534,8 +534,8 @@ pub fn clear_key(doc: &Doc, state_id: &str, key: &str) -> OpResult {
 
 /// Moves one action word (an "other action" of a [native] line) to another key.
 pub fn move_word(doc: &Doc, from: &str, to: &str, word: &str) -> OpResult {
-    let to = canon_key(to).ok_or_else(|| format!("\"{to}\" is not a key the game knows"))?;
-    let name = norm(word).ok_or_else(|| format!("{word} is not an action"))?;
+    let to = canon_key(to).ok_or_else(|| format!("“{to}”不是游戏认识的按键"))?;
+    let name = norm(word).ok_or_else(|| format!("{word} 不是动作"))?;
     let (d, notes, _) = move_native_words(doc, from, &to, &[name])?;
     Ok((d, notes))
 }
@@ -551,7 +551,7 @@ pub fn taken_note(doc: &Doc, state_id: &str, to: &str, moved: &Control) -> Optio
         .filter(|c| !c.generated && !c.internal_alias && !c.blocked && c.id != moved.id)
         .map(|c| c.label.clone())
         .collect();
-    (!taken.is_empty()).then(|| format!("{} already did {}: see Issues.", key_label(to), taken.join(", ")))
+    (!taken.is_empty()).then(|| format!("{} 原本已有 {}：详见“问题”。", key_label(to), taken.join("、")))
 }
 
 // ---------- reset ----------
@@ -559,7 +559,7 @@ pub fn taken_note(doc: &Doc, state_id: &str, to: &str, moved: &Control) -> Optio
 /// Puts one key back to what the default does with it in this state.
 pub fn reset_key(doc: &Doc, default: &Doc, state_id: &str, key: &str) -> OpResult {
     let state = st(state_id)?;
-    let k = canon_key(key).ok_or_else(|| format!("\"{key}\" is not a key the game knows"))?;
+    let k = canon_key(key).ok_or_else(|| format!("“{key}”不是游戏认识的按键"))?;
     let dm = Model::build(default);
     let mut d = doc.clone();
     let mut m = Model::build(&d);
@@ -692,7 +692,7 @@ pub fn reset_key(doc: &Doc, default: &Doc, state_id: &str, key: &str) -> OpResul
 
 /// An [options] key's label ("Aim layer").
 pub fn option_label(name: &str) -> &'static str {
-    KEY_OPTIONS.iter().find(|(n, _, _)| *n == name).map_or("That key", |(_, l, _)| l)
+    KEY_OPTIONS.iter().find(|(n, _, _)| *n == name).map_or("该选项", |(_, l, _)| l)
 }
 
 /// Whether a key differs from the default in a state.
@@ -728,12 +728,12 @@ mod tests {
     #[test]
     fn moving_a_native_control_keeps_its_line() {
         let d = def();
-        let jump = control(&d, "foot", "Space", "Jump");
+        let jump = control(&d, "foot", "Space", "跳跃");
         let (d2, _) = move_control(&d, "foot", &jump, "Space", "J").unwrap();
         assert_eq!(native_line(&d2, "J", "JUMP").as_deref(), Some("J = JUMP"));
         assert_eq!(native_line(&d2, "Space", "JUMP"), None);
         assert_eq!(d2.lines.len(), d.lines.len());
-        assert_eq!(key_function(&d2, "foot", "J").as_deref(), Some("Jump"));
+        assert_eq!(key_function(&d2, "foot", "J").as_deref(), Some("跳跃"));
         // moving part of a line splits it
         let (d3, _, n) = move_native_words(&d, "LShift", "K", &["VEH_PUSHBIKE_SPRINT_ALT".into()]).unwrap();
         assert_eq!(n, 1);
@@ -744,19 +744,19 @@ mod tests {
     #[test]
     fn moving_a_section_line_renames_it() {
         let d = def();
-        let fwd = control(&d, "foot", "W", "Move forward");
+        let fwd = control(&d, "foot", "W", "向前移动");
         let (d2, _) = move_control(&d, "foot", &fwd, "W", "Up").unwrap();
         let m = Model::build(&d2);
         assert!(m.section("foot").unwrap().binds.iter().any(|b| b.key == "Up" && b.words == ["@LS_UP"]));
         assert!(!m.section("foot").unwrap().binds.iter().any(|b| b.key == "W"));
         // an inherited line is written into the state's own section
-        let steer = control(&d, "car", "A", "Steer left");
+        let steer = control(&d, "car", "A", "向左转向");
         let (d3, notes) = move_control(&d, "car", &steer, "A", "Left").unwrap();
         let car = Model::build(&d3);
         let car = car.section("car").unwrap();
         assert!(car.binds.iter().any(|b| b.key == "A" && b.words.is_empty()));
         assert!(car.binds.iter().any(|b| b.key == "Left" && b.words == ["@STEER_LEFT"]));
-        assert!(notes[0].contains("[car] only"));
+        assert!(notes[0].contains("仅写入 [car]"));
     }
 
     #[test]
@@ -839,17 +839,17 @@ mod tests {
     fn swapping_and_clearing() {
         let d = def();
         let (d2, _) = swap_keys(&d, "foot", "Space", "LCtrl").unwrap();
-        assert_eq!(key_function(&d2, "foot", "LCtrl").as_deref(), Some("Jump"));
-        assert_eq!(key_function(&d2, "foot", "Space").as_deref(), Some("Duck"));
+        assert_eq!(key_function(&d2, "foot", "LCtrl").as_deref(), Some("跳跃"));
+        assert_eq!(key_function(&d2, "foot", "Space").as_deref(), Some("下蹲"));
         assert!(!Model::build(&d2).keys_seen.contains("F24"));
         // back again: the same functions where they were
         let (d3, _) = swap_keys(&d2, "foot", "Space", "LCtrl").unwrap();
-        assert_eq!(key_function(&d3, "foot", "Space").as_deref(), Some("Jump"));
+        assert_eq!(key_function(&d3, "foot", "Space").as_deref(), Some("跳跃"));
         let (d4, _) = clear_key(&d, "foot", "Space").unwrap();
         assert_eq!(native_line(&d4, "Space", "JUMP"), None);
-        assert!(super::super::model::warnings(&Model::build(&d4)).iter().any(|w| w.text.contains("Jump")));
+        assert!(super::super::model::warnings(&Model::build(&d4)).iter().any(|w| w.text.contains("跳跃")));
         // an inherited section line is blocked in the own section
-        let steer = control(&d, "car", "A", "Steer left");
+        let steer = control(&d, "car", "A", "向左转向");
         let (d5, _) = clear_control(&d, "car", &steer, "A").unwrap();
         assert!(Model::build(&d5).section("car").unwrap().binds.iter().any(|b| b.key == "A" && b.words.is_empty()));
     }
@@ -860,13 +860,13 @@ mod tests {
         let (d2, _) = swap_keys(&d, "foot", "Space", "LCtrl").unwrap();
         let (d3, _) = reset_key(&d2, &d, "foot", "Space").unwrap();
         let (d4, _) = reset_key(&d3, &d, "foot", "LCtrl").unwrap();
-        assert_eq!(key_function(&d4, "foot", "Space").as_deref(), Some("Jump"));
-        assert_eq!(key_function(&d4, "foot", "LCtrl").as_deref(), Some("Duck"));
+        assert_eq!(key_function(&d4, "foot", "Space").as_deref(), Some("跳跃"));
+        assert_eq!(key_function(&d4, "foot", "LCtrl").as_deref(), Some("下蹲"));
         assert!(!key_changed(&d4, &d, "foot", "Space"));
-        let fwd = control(&d, "foot", "W", "Move forward");
+        let fwd = control(&d, "foot", "W", "向前移动");
         let (m, _) = move_control(&d, "foot", &fwd, "W", "Up").unwrap();
         let (r, _) = reset_key(&m, &d, "foot", "W").unwrap();
-        assert_eq!(key_function(&r, "foot", "W").as_deref(), Some("Move forward"));
+        assert_eq!(key_function(&r, "foot", "W").as_deref(), Some("向前移动"));
         assert_eq!(key_function(&r, "foot", "Up"), key_function(&d, "foot", "Up")); // its default again (Phone respond)
         assert!(!key_changed(&r, &d, "foot", "Up"));
     }
@@ -906,7 +906,7 @@ mod add_action_tests {
         // Twice: no change.
         let (d3, notes) = add_action(&d2, "foot", "J", "COVER", AddTo::Section).unwrap();
         assert_eq!(d3.text(), d2.text());
-        assert!(notes[0].contains("already"));
+        assert!(notes[0].contains("已经"));
     }
 
     #[test]
@@ -916,7 +916,7 @@ mod add_action_tests {
         assert_eq!(jump_on(&d), ["Space"]);
         let (d2, notes) = add_action(&d, "foot", "J", "JUMP", AddTo::Native).unwrap();
         assert_eq!(jump_on(&d2), ["J"]);
-        assert!(notes.iter().any(|n| n.contains("moved")));
+        assert!(notes.iter().any(|n| n.contains("已移动")));
         assert!(Model::build(&d2).issues.is_empty());
         assert!(add_action(&d, "foot", "Nope", "JUMP", AddTo::Native).is_err());
         assert!(add_action(&d, "foot", "J", "JUMP; rm", AddTo::Native).is_err());

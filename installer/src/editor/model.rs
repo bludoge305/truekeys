@@ -38,30 +38,30 @@ const fn st(
     State { id, label, group, sections, classes, note, exempt }
 }
 
-pub const GROUPS: [&str; 3] = ["On foot", "Vehicles", "Menus"];
+pub const GROUPS: [&str; 3] = ["步行", "载具", "菜单"];
 
 pub static STATES: &[State] = &[
-    st("foot", "On foot", "On foot", &["foot"], &["foot"], Some("The base layer for aiming and parachuting too."), false),
-    st("aim", "Aiming", "On foot", &["aim", "foot"], &["foot"], Some("While the aim key (right mouse) is held on foot. Keys not set here act as on foot."), false),
-    st("melee", "No gun in hand", "On foot", &["melee", "foot"], &["foot"], Some("On foot while no firearm is in hand (unarmed, a melee weapon, a throwable): left click punches or swings. With a gun out it only shoots. Keys not set here act as on foot."), false),
-    st("wheel", "Weapon wheel", "On foot", &["wheel"], &["wheel"], Some("While the weapon wheel key is held."), false),
-    st("parachute", "Parachute", "On foot", &["foot"], &["parachute"], Some("Movement comes from the on-foot section; the parachute actions are native keys."), false),
-    st("lockpick", "Lockpicking", "On foot", &["foot"], &["lockpick"], Some("Minigames: W A S D is the left stick and the mouse the right one."), false),
-    st("pool_cue", "Pool: aiming the cue", "On foot", &["pool_cue", "foot"], &["foot"], Some("At the pool table while adjusting the cue: the mouse moves the point it hits."), false),
-    st("pool_ball", "Pool: placing the ball", "On foot", &["pool_ball", "foot"], &["foot"], Some("At the pool table while placing the cue ball: W A S D move it."), false),
-    st("car", "Car", "Vehicles", &["car"], &["vehicle"], None, false),
-    st("motorbike", "Motorbike", "Vehicles", &["motorbike"], &["vehicle"], None, false),
-    st("bicycle", "Bicycle", "Vehicles", &["bicycle"], &["vehicle", "bicycle"], None, false),
-    st("boat", "Boat", "Vehicles", &["boat"], &["vehicle", "boat"], None, false),
-    st("heli", "Helicopter", "Vehicles", &["heli"], &["vehicle", "air"], None, false),
-    st("plane", "Plane", "Vehicles", &["plane"], &["vehicle", "air"], None, false),
-    st("passenger", "Passenger", "Vehicles", &["passenger"], &["vehicle"], None, false),
-    st("radio", "Radio menu", "Vehicles", &["radio"], &["wheel"], Some("While the vehicle / radio menu is open; keys not set here keep driving."), false),
-    st("radio_tabs", "Radio rail", "Vehicles", &["radio_tabs", "radio"], &["wheel"], Some("In the radio menu with right mouse held: the wheel moves the left rail."), false),
-    st("radio_episodes", "Radio episodes", "Vehicles", &["radio_episodes", "radio"], &["wheel"], Some("The radio's On Demand episode list."), false),
-    st("talk", "Talking", "Vehicles", &["talk", "car"], &["vehicle"], Some("While E is held in a vehicle next to someone: greet or taunt them."), false),
-    st("menu", "Menus", "Menus", &["menu"], &["menu"], Some("Pause menu, cutscenes, shops. These keep the usual PC extras (Esc, Backspace, right click = back)."), true),
-    st("map", "Map", "Menus", &["map", "menu"], &["menu"], Some("While the world map is open; keys not set here fall through to the menus."), true),
+    st("foot", "步行", "步行", &["foot"], &["foot"], Some("也是瞄准和跳伞状态的基础层。"), false),
+    st("aim", "瞄准", "步行", &["aim", "foot"], &["foot"], Some("步行时按住瞄准键（鼠标右键）期间生效。此处未设置的按键沿用步行状态。"), false),
+    st("melee", "未持枪", "步行", &["melee", "foot"], &["foot"], Some("步行且手中没有枪械（空手、近战武器或投掷物）时生效：左键出拳或挥击。持枪时左键只负责射击。此处未设置的按键沿用步行状态。"), false),
+    st("wheel", "武器轮盘", "步行", &["wheel"], &["wheel"], Some("按住武器轮盘键期间生效。"), false),
+    st("parachute", "跳伞", "步行", &["foot"], &["parachute"], Some("移动沿用步行分区；跳伞动作由原生按键负责。"), false),
+    st("lockpick", "撬锁", "步行", &["foot"], &["lockpick"], Some("小游戏：W A S D 对应左摇杆，鼠标对应右摇杆。"), false),
+    st("pool_cue", "台球：瞄准球杆", "步行", &["pool_cue", "foot"], &["foot"], Some("在台球桌上调整球杆时生效：鼠标移动击球点。"), false),
+    st("pool_ball", "台球：摆放白球", "步行", &["pool_ball", "foot"], &["foot"], Some("在台球桌上摆放母球时生效：W A S D 移动母球。"), false),
+    st("car", "汽车", "载具", &["car"], &["vehicle"], None, false),
+    st("motorbike", "摩托车", "载具", &["motorbike"], &["vehicle"], None, false),
+    st("bicycle", "自行车", "载具", &["bicycle"], &["vehicle", "bicycle"], None, false),
+    st("boat", "船只", "载具", &["boat"], &["vehicle", "boat"], None, false),
+    st("heli", "直升机", "载具", &["heli"], &["vehicle", "air"], None, false),
+    st("plane", "飞机", "载具", &["plane"], &["vehicle", "air"], None, false),
+    st("passenger", "乘客", "载具", &["passenger"], &["vehicle"], None, false),
+    st("radio", "电台菜单", "载具", &["radio"], &["wheel"], Some("车载电台菜单打开期间生效；此处未设置的按键继续用于驾驶。"), false),
+    st("radio_tabs", "电台侧栏", "载具", &["radio_tabs", "radio"], &["wheel"], Some("在电台菜单中按住鼠标右键时生效：滚轮移动左侧栏。"), false),
+    st("radio_episodes", "电台选集", "载具", &["radio_episodes", "radio"], &["wheel"], Some("电台的点播节目列表。"), false),
+    st("talk", "交谈", "载具", &["talk", "car"], &["vehicle"], Some("在载具中靠近他人并按住 E 时生效：向对方打招呼或挑衅。"), false),
+    st("menu", "菜单", "菜单", &["menu"], &["menu"], Some("暂停菜单、过场动画、商店。保留常见 PC 习惯（Esc、Backspace、右键 = 返回）。"), true),
+    st("map", "地图", "菜单", &["map", "menu"], &["menu"], Some("世界地图打开期间生效；此处未设置的按键沿用菜单状态。"), true),
 ];
 
 pub fn state(id: &str) -> Option<&'static State> {
@@ -128,24 +128,24 @@ pub fn check_word(word: &str, groups: &BTreeMap<String, Group>) -> Option<String
     let combines = |w: &str| w.starts_with("tap") || w.starts_with("short") || w.starts_with("hold:") || w.starts_with("toggle:");
     if let Some(w) = word.strip_prefix("toggle:") {
         if combines(w) {
-            return Some(format!("toggle: does not combine with tap:/short:/hold: ({word})"));
+            return Some(format!("toggle: 不能与 tap:/short:/hold: 组合使用（{word}）"));
         }
         return check_word(w, groups);
     }
     if let Some(step) = word.strip_prefix("level:") {
         let ok = step.trim_start_matches('+').parse::<f32>().ok().is_some_and(|d| d.is_finite() && d != 0.0 && d.abs() <= 1.0);
-        return (!ok).then(|| format!("bad level step in {word} (level:+0.05 or level:-0.05)"));
+        return (!ok).then(|| format!("{word} 中的档位步长无效（应为 level:+0.05 或 level:-0.05）"));
     }
     if let Some(w) = word.strip_prefix("weapon:") {
         let ok = matches!(w.to_ascii_lowercase().as_str(), "next" | "prev") || w.parse::<u8>().is_ok_and(|n| (1..=9).contains(&n));
-        return (!ok).then(|| format!("bad weapon target {word} (weapon:1 to weapon:9, weapon:next, weapon:prev)"));
+        return (!ok).then(|| format!("{word} 中的武器目标无效（应为 weapon:1 到 weapon:9、weapon:next 或 weapon:prev）"));
     }
     if let Some(name) = word.strip_prefix("layer:") {
         let ok = !name.is_empty() && name.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_' || c == b'-');
-        return (!ok).then(|| format!("bad layer name in {word}"));
+        return (!ok).then(|| format!("{word} 中的层名称无效"));
     }
     let window = |times: &str, kind: &str| -> Option<String> {
-        let bad = || Some(format!("bad {kind} times in {word} ({kind}(from-to): in ms, from < to)"));
+        let bad = || Some(format!("{word} 中的 {kind} 时间范围无效（{kind}(from-to)：毫秒，from 必须小于 to）"));
         let Some((a, b)) = times.split_once('-') else { return bad() };
         match (a.trim().parse::<u32>(), b.trim().parse::<u32>()) {
             (Ok(a), Ok(b)) if a < b => None,
@@ -166,26 +166,26 @@ pub fn check_word(word: &str, groups: &BTreeMap<String, Group>) -> Option<String
         w
     } else if let Some(w) = word.strip_prefix("hold:") {
         if combines(w) {
-            return Some(format!("hold: does not combine with tap:/short:/toggle: ({word})"));
+            return Some(format!("hold: 不能与 tap:/short:/toggle: 组合使用（{word}）"));
         }
         w
     } else {
         word
     };
     if let Some(g) = w.strip_prefix('@') {
-        return (!groups.contains_key(&g.to_ascii_uppercase())).then(|| format!("unknown group @{g}"));
+        return (!groups.contains_key(&g.to_ascii_uppercase())).then(|| format!("未知按键组 @{g}"));
     }
     if let Some(k) = w.strip_prefix("key:") {
-        return canon_key(k).is_none().then(|| format!("unknown key {k}"));
+        return canon_key(k).is_none().then(|| format!("未知按键 {k}"));
     }
     if let Some(p) = w.strip_prefix("pad:") {
-        return (!PAD.iter().any(|x| x.eq_ignore_ascii_case(p))).then(|| format!("unknown pad input {p}"));
+        return (!PAD.iter().any(|x| x.eq_ignore_ascii_case(p))).then(|| format!("未知手柄输入 {p}"));
     }
     let name = match w.split_once('*') {
         Some((n, "level")) => n,
         Some((n, v)) => {
             if v.parse::<f32>().is_err() {
-                return Some(format!("bad value in {word}"));
+                return Some(format!("{word} 中的数值无效"));
             }
             n
         }
@@ -193,9 +193,9 @@ pub fn check_word(word: &str, groups: &BTreeMap<String, Group>) -> Option<String
     };
     let name = name.strip_prefix("INPUT_").unwrap_or(name);
     if name.is_empty() || !name.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_') {
-        return Some(format!("bad action name {word}"));
+        return Some(format!("动作名称无效：{word}"));
     }
-    unknown_action(name).then(|| format!("unknown action {name}"))
+    unknown_action(name).then(|| format!("未知动作 {name}"))
 }
 
 /// A name the game's action table doesn't have (`ID_<hex>` is any index).
@@ -270,11 +270,16 @@ pub struct Model {
 fn native_heading(text: &str) -> Option<&'static str> {
     let t = text.trim_start_matches('#').trim().to_ascii_lowercase();
     match t.as_str() {
-        "on foot" | "foot" => return Some("foot"),
-        "in vehicles" | "vehicle" => return Some("vehicle"),
-        "menu" => return Some("menu"),
-        "wheel" => return Some("wheel"),
+        "on foot" | "foot" | "步行" | "徒步" => return Some("foot"),
+        "in vehicles" | "vehicle" | "在载具中" | "载具" => return Some("vehicle"),
+        "menu" | "菜单" => return Some("menu"),
+        "wheel" | "轮盘" => return Some("wheel"),
         _ => {}
+    }
+    if let Some(after) = t.strip_prefix("菜单") {
+        if after.starts_with('、') || after.starts_with('，') || after.starts_with(',') {
+            return Some("menu");
+        }
     }
     let after = t.strip_prefix("menus").or_else(|| t.strip_prefix("menu"))?;
     (after.starts_with(',') || after.starts_with(" and")).then_some("menu")
@@ -303,7 +308,7 @@ impl Model {
         let first = secs.first().map_or(doc.lines.len(), |s| s.header);
         for (i, l) in doc.lines[..first].iter().enumerate() {
             if matches!(l.info, Info::Bind(_) | Info::Other(_)) {
-                m.issues.push((i, format!("line {}: binding outside a section (the game skips this line)", i + 1)));
+                m.issues.push((i, format!("第 {} 行：绑定写在分区之外（游戏会跳过此行）", i + 1)));
             }
         }
         let mut generated = false;
@@ -313,7 +318,7 @@ impl Model {
                     if let Info::Bind(b) = &doc.lines[i].info {
                         for w in &b.words {
                             if let Some(e) = check_word(w, &m.groups) {
-                                m.issues.push((i, format!("line {}: {e} (the game skips this word)", i + 1)));
+                                m.issues.push((i, format!("第 {} 行：{e}（游戏会跳过此词）", i + 1)));
                             }
                         }
                     }
@@ -327,9 +332,9 @@ impl Model {
                 if let Info::Comment(text) = info {
                     if s.name == "native" {
                         let low = text.to_ascii_lowercase();
-                        if low.contains(">>>") && low.contains("generated") {
+                        if low.contains(">>>") && (low.contains("generated") || low.contains("生成")) {
                             generated = true;
-                        } else if low.contains("<<<") && low.contains("generated") {
+                        } else if low.contains("<<<") && (low.contains("generated") || low.contains("生成")) {
                             generated = false;
                         } else if let Some(h) = native_heading(text) {
                             ctx = h;
@@ -344,7 +349,7 @@ impl Model {
                 prev_comment = false;
                 let b = match info {
                     Info::Other(_) => {
-                        m.issues.push((i, format!("line {}: expected \"key = targets\" (the game skips this line)", i + 1)));
+                        m.issues.push((i, format!("第 {} 行：应为“键 = 目标”（游戏会跳过此行）", i + 1)));
                         continue;
                     }
                     Info::Bind(b) => b,
@@ -359,7 +364,7 @@ impl Model {
                     continue;
                 }
                 let Some(key) = canon_key(&b.key) else {
-                    m.issues.push((i, format!("line {}: unknown key \"{}\" (the game skips this line)", i + 1, b.key)));
+                    m.issues.push((i, format!("第 {} 行：未知按键“{}”（游戏会跳过此行）", i + 1, b.key)));
                     continue;
                 };
                 m.keys_seen.insert(key.clone());
@@ -367,7 +372,7 @@ impl Model {
                     // the parser takes any word here; an unknown one just isn't in the game's table
                     for w in &b.words {
                         if unknown_action(w) {
-                            m.issues.push((i, format!("line {}: unknown action {w} (the game skips this word)", i + 1)));
+                            m.issues.push((i, format!("第 {} 行：未知动作 {w}（游戏会跳过此词）", i + 1)));
                         }
                     }
                     m.native.push(NativeBind { idx: i, key, words: b.words.clone(), ctx, generated, comment: b.comment.clone() });
@@ -375,7 +380,7 @@ impl Model {
                 }
                 for w in &b.words {
                     if let Some(e) = check_word(w, &m.groups) {
-                        m.issues.push((i, format!("line {}: {e} (the game skips this word)", i + 1)));
+                        m.issues.push((i, format!("第 {} 行：{e}（游戏会跳过此词）", i + 1)));
                     }
                 }
                 let sec = m.section_mut_or_new(&s.name, &s.parent, s.header);
@@ -389,7 +394,7 @@ impl Model {
         for s in &m.sections {
             if let Parent::Named(p) = &s.parent {
                 if !m.sections.iter().any(|o| &o.name == p) {
-                    m.issues.push((s.header, format!("line {}: [{}]: parent [{p}] does not exist", s.header + 1, s.name)));
+                    m.issues.push((s.header, format!("第 {} 行：[{}]：父分区 [{p}] 不存在", s.header + 1, s.name)));
                 }
             }
         }
@@ -473,8 +478,8 @@ pub enum Src {
 
 /// The [options] keys truekeys watches itself: (option, label, what it does, a state it counts in).
 pub static KEY_OPTIONS: &[(&str, &str, &str)] = &[
-    ("aim_key", "Aim layer", "Held on foot, the Aiming keys come in front of the on-foot ones. Aiming itself is the game's AIM action (on right mouse by default)."),
-    ("pressure_key", "Pressure meter", "Tap it to open the trigger pressure meter, then move the mouse up / down (the throttle in vehicles, how hard minigame triggers press); tap again to close. Or hold it to adjust only while held."),
+    ("aim_key", "瞄准层", "在步行时按住，瞄准按键会排在步行按键之前生效。瞄准本身是游戏的 AIM 动作（默认在鼠标右键上）。"),
+    ("pressure_key", "压力表", "轻按打开扳机压力表，然后上下移动鼠标调节（载具中控制油门，小游戏中控制扳机力度）；再按一次关闭。也可以按住它，仅在按住时调节。"),
 ];
 
 /// Whether a key option counts in a state: the aim key on foot only, the meter everywhere but menus.
@@ -585,7 +590,7 @@ fn native_control_on(model: &Model, key: &str, classes: &[&str]) -> Option<&'sta
 /// A short readable label and category for a section line.
 pub fn describe_section(model: &Model, words: &[String], state: Option<&State>) -> (String, Category) {
     if words.is_empty() {
-        return ("Unbound here".into(), Category::Other);
+        return ("此处未绑定".into(), Category::Other);
     }
     let first = strip_timing(&words[0]);
     if let Some((l, c)) = group_label(first) {
@@ -594,11 +599,11 @@ pub fn describe_section(model: &Model, words: &[String], state: Option<&State>) 
     // layers
     if let Some(layer) = words.iter().find_map(|w| strip_timing(w).strip_prefix("layer:")) {
         let label = match layer.to_ascii_lowercase().as_str() {
-            "radio" => "Radio menu".to_string(),
-            "talk" => "Talk to the person (hold)".to_string(),
-            "radio_tabs" => "Radio rail (hold)".to_string(),
-            "radio_episodes" => "Radio episodes".to_string(),
-            l => format!("{} layer", prettify(l)),
+            "radio" => "电台菜单".to_string(),
+            "talk" => "与对方交谈（按住）".to_string(),
+            "radio_tabs" => "电台侧栏（按住）".to_string(),
+            "radio_episodes" => "电台选集".to_string(),
+            l => format!("{}层", prettify(l)),
         };
         return (label, Category::Vehicle);
     }
@@ -625,9 +630,9 @@ pub fn describe_section(model: &Model, words: &[String], state: Option<&State>) 
             };
             let label = match (def, is_internal_key(t)) {
                 (Some(d), true) => d.label(),
-                (Some(d), false) => format!("Acts as {} ({})", key_label(t), d.label()),
-                (None, true) => first_action().map_or_else(|| format!("Acts as {}", key_label(t)), |a| prettify(&a)),
-                (None, false) => format!("Acts as {}", key_label(t)),
+                (Some(d), false) => format!("作为 {}（{}）", key_label(t), d.label()),
+                (None, true) => first_action().map_or_else(|| format!("作为 {}", key_label(t)), |a| prettify(&a)),
+                (None, false) => format!("作为 {}", key_label(t)),
             };
             if let (Some(d), Category::Other) = (def, cat) {
                 cat = d.cat;
@@ -640,19 +645,19 @@ pub fn describe_section(model: &Model, words: &[String], state: Option<&State>) 
     }
     if let Some(p) = first.strip_prefix("pad:") {
         let l = match p.to_ascii_uppercase().as_str() {
-            "LS_UP" => "Lean forward (stick up)".to_string(),
-            "LS_DOWN" => "Lean back (stick down)".to_string(),
-            "LS_LEFT" => "Stick left".to_string(),
-            "LS_RIGHT" => "Stick right".to_string(),
-            _ => format!("Pad {p}"),
+            "LS_UP" => "前倾（摇杆向上）".to_string(),
+            "LS_DOWN" => "后倾（摇杆向下）".to_string(),
+            "LS_LEFT" => "摇杆向左".to_string(),
+            "LS_RIGHT" => "摇杆向右".to_string(),
+            _ => format!("手柄 {p}"),
         };
         return (l, Category::Vehicle);
     }
     if let Some(wp) = first.strip_prefix("weapon:") {
         let l = match wp {
-            "next" => "Next weapon".to_string(),
-            "prev" => "Previous weapon".to_string(),
-            n => format!("Weapon slot {n}"),
+            "next" => "下一把武器".to_string(),
+            "prev" => "上一把武器".to_string(),
+            n => format!("武器槽位 {n}"),
         };
         return (l, Category::Combat);
     }
@@ -662,7 +667,7 @@ pub fn describe_section(model: &Model, words: &[String], state: Option<&State>) 
         .find(|a| !["LOCKPICK_", "MINIGAME_", "SCRIPT_", "ID_"].iter().any(|p| a.starts_with(p)))
         .or_else(|| acts.first())
         .cloned();
-    let Some(act) = act else { return ("Binding".into(), Category::Other) };
+    let Some(act) = act else { return ("绑定".into(), Category::Other) };
     let cat = category_of_word(&act);
     let cat = control_of_word(&act).map_or(cat, |d| d.cat);
     (prettify(&act), cat)
@@ -705,22 +710,22 @@ pub struct Row {
     pub cat: Category,
 }
 
-/// "short(0-80):key:F21" -> "short press (0-80 ms)".
+/// "short(0-80):key:F21" -> "短按（0-80 毫秒）".
 fn timing_of(word: &str) -> String {
     let mut parts: Vec<String> = Vec::new();
     let mut w = word;
     loop {
         let (name, rest) = if let Some(r) = w.strip_prefix("toggle:") {
-            ("toggle".to_string(), r)
+            ("切换".to_string(), r)
         } else if let Some(r) = w.strip_prefix("tap:") {
-            ("tap".to_string(), r)
+            ("轻按".to_string(), r)
         } else if let Some(r) = w.strip_prefix("short:") {
-            ("short press".to_string(), r)
+            ("短按".to_string(), r)
         } else if let Some(r) = w.strip_prefix("hold:") {
-            ("hold".to_string(), r)
-        } else if let Some((kind, r)) = w.strip_prefix("tap(").map(|r| ("tap", r)).or_else(|| w.strip_prefix("short(").map(|r| ("short press", r))) {
+            ("长按".to_string(), r)
+        } else if let Some((kind, r)) = w.strip_prefix("tap(").map(|r| ("tap", r)).or_else(|| w.strip_prefix("short(").map(|r| ("短按", r))) {
             match r.split_once("):") {
-                Some((ms, rest)) => (format!("{kind} ({ms} ms)"), rest),
+                Some((ms, rest)) => (format!("{kind}（{ms} 毫秒）"), rest),
                 None => break,
             }
         } else {
@@ -736,20 +741,20 @@ fn timing_of(word: &str) -> String {
 fn note_of(word: &str) -> Option<String> {
     let w = strip_timing(word);
     if let Some(l) = w.strip_prefix("layer:") {
-        return Some(format!("{} keys in front (truekeys layer [{l}])", prettify(l)));
+        return Some(format!("{}按键前置生效（truekeys 层 [{l}]）", prettify(l)));
     }
     if let Some(p) = w.strip_prefix("weapon:") {
         return Some(match p {
-            "next" => "Next weapon".to_string(),
-            "prev" => "Previous weapon".to_string(),
-            n => format!("Weapon slot {n}"),
+            "next" => "下一把武器".to_string(),
+            "prev" => "上一把武器".to_string(),
+            n => format!("武器槽位 {n}"),
         });
     }
     if let Some(p) = w.strip_prefix("pad:") {
-        return Some(format!("Controller input {p}"));
+        return Some(format!("手柄输入 {p}"));
     }
     if let Some(l) = w.strip_prefix("level:") {
-        return Some(format!("Pressure level {l}"));
+        return Some(format!("压力档位 {l}"));
     }
     None
 }
@@ -762,8 +767,8 @@ pub fn key_rows(model: &Model, slot: &Slot) -> Vec<Row> {
     // The same action by the same route twice (a short press and a hold of F22): one row.
     fn push(out: &mut Vec<Row>, r: Row) {
         if let Some(o) = out.iter_mut().find(|o| o.kind == r.kind && std::mem::discriminant(&o.src) == std::mem::discriminant(&r.src) && same_route(&o.src, &r.src)) {
-            if !r.when.is_empty() && !o.when.split(" or ").any(|w| w == r.when) {
-                o.when = if o.when.is_empty() { r.when } else { format!("{} or {}", o.when, r.when) };
+            if !r.when.is_empty() && !o.when.split(" 或 ").any(|w| w == r.when) {
+                o.when = if o.when.is_empty() { r.when } else { format!("{} 或 {}", o.when, r.when) };
             }
             if let (RowSrc::Line { words: a, .. }, RowSrc::Line { words: b, .. }) = (&mut o.src, r.src) {
                 a.extend(b);
@@ -814,7 +819,7 @@ pub fn key_rows(model: &Model, slot: &Slot) -> Vec<Row> {
             let bare = strip_timing(w);
             if let Some(k) = alias_target(w) {
                 if !is_internal_key(&k) {
-                    push(&mut out, Row { kind: RowKind::Note(format!("Acts as {}", key_label(&k))), src: line(w), when, cat: Category::Other });
+                    push(&mut out, Row { kind: RowKind::Note(format!("作为 {}", key_label(&k))), src: line(w), when, cat: Category::Other });
                     continue;
                 }
                 let lines: Vec<&NativeBind> = model.native.iter().filter(|n| n.key == k).collect();
@@ -835,9 +840,9 @@ pub fn key_rows(model: &Model, slot: &Slot) -> Vec<Row> {
                 if !any {
                     let text = if k == "F15" {
                         // crates/controls/src/lib.rs: the D-pad-left-only hidden mappings go to F15.
-                        "Radio menu: the game's D-pad left mappings that have no action name".to_string()
+                        "电台菜单：游戏中没有动作名称的十字键左方向映射".to_string()
                     } else {
-                        format!("Presses {}, which does nothing", key_label(&k))
+                        format!("按下 {}，但没有任何作用", key_label(&k))
                     };
                     push(&mut out, Row { kind: RowKind::Note(text), src: line(w), when, cat: Category::Vehicle });
                 }
@@ -1079,23 +1084,23 @@ pub fn missing_requirements(model: &Model) -> Vec<Missing> {
         }
     }
     let foot = view("foot");
-    for (g, label) in [("@LS_UP", "Move forward"), ("@LS_DOWN", "Move backward"), ("@LS_LEFT", "Move left"), ("@LS_RIGHT", "Move right")] {
+    for (g, label) in [("@LS_UP", "向前移动"), ("@LS_DOWN", "向后移动"), ("@LS_LEFT", "向左移动"), ("@LS_RIGHT", "向右移动")] {
         if !has(&foot, &|x| x.src == Src::Section && x.words.iter().any(|w| w.to_ascii_uppercase().contains(g))) {
             out.push(Missing { id: g.into(), label: label.into(), state: "foot" });
         }
     }
     let car = view("car");
-    for (g, label) in [("@STEER_LEFT", "Steer left"), ("@STEER_RIGHT", "Steer right")] {
+    for (g, label) in [("@STEER_LEFT", "向左转向"), ("@STEER_RIGHT", "向右转向")] {
         if !has(&car, &|x| x.src == Src::Section && x.words.iter().any(|w| w.to_ascii_uppercase().contains(g))) {
             out.push(Missing { id: g.into(), label: label.into(), state: "car" });
         }
     }
     let acts = |x: &Control, f: &dyn Fn(&str) -> bool| x.words.iter().any(|w| action_of(w).is_some_and(|a| f(&a)));
     if !has(&car, &|x| acts(x, &|a| a.starts_with("VEH_ACCELERATE"))) {
-        out.push(Missing { id: "accelerate".into(), label: "Accelerate".into(), state: "car" });
+        out.push(Missing { id: "accelerate".into(), label: "加速".into(), state: "car" });
     }
     if !has(&car, &|x| acts(x, &|a| a == "VEH_BRAKE" || a == "VEH_CAR_BRAKE")) {
-        out.push(Missing { id: "brake".into(), label: "Brake".into(), state: "car" });
+        out.push(Missing { id: "brake".into(), label: "刹车".into(), state: "car" });
     }
     out
 }
@@ -1125,9 +1130,9 @@ pub fn warnings(model: &Model) -> Vec<Warning> {
     for s in STATES {
         for c in conflicts_of(&state_view(model, s)) {
             let (key, text) = match c {
-                Conflict::TwoFunctions { key, labels } => (Some(key.clone()), format!("{}: {} carries {}", s.label, key_label(&key), labels.join(" and "))),
+                Conflict::TwoFunctions { key, labels } => (Some(key.clone()), format!("{}：{} 同时绑定了 {}", s.label, key_label(&key), labels.join(" 和 "))),
                 Conflict::TwoKeys { keys, label } => {
-                    (None, format!("{}: {label} is on {}", s.label, keys.iter().map(|k| key_label(k)).collect::<Vec<_>>().join(" and ")))
+                    (None, format!("{}：{label} 同时绑定在 {}", s.label, keys.iter().map(|k| key_label(k)).collect::<Vec<_>>().join(" 和 ")))
                 }
             };
             out.push(Warning { kind: WarnKind::Conflict, state: Some(s.id), key, line: None, text });
@@ -1135,7 +1140,7 @@ pub fn warnings(model: &Model) -> Vec<Warning> {
     }
     for m in missing_requirements(model) {
         let label = state(m.state).map_or(m.state, |s| s.label);
-        out.push(Warning { kind: WarnKind::Missing, state: Some(m.state), key: None, line: None, text: format!("{label}: nothing is bound to {}", m.label) });
+        out.push(Warning { kind: WarnKind::Missing, state: Some(m.state), key: None, line: None, text: format!("{label}：没有任何按键绑定到 {}", m.label) });
     }
     out
 }
@@ -1171,32 +1176,32 @@ mod tests {
         let m = default_model();
         let foot = state_view(&m, state("foot").unwrap());
         let label = |v: &View, k: &str| primary(&v.keys[k]).map(|c| c.label.clone()).unwrap();
-        assert_eq!(label(&foot, "Space"), "Jump");
-        assert_eq!(label(&foot, "W"), "Move forward");
-        assert_eq!(label(&foot, "E"), "Pickup / Context");
-        assert_eq!(label(&foot, "CapsLock"), "Special ability");
-        assert_eq!(label(&foot, "V"), "Next camera");
-        assert_eq!(label(&foot, "1"), "Weapon slot 1");
-        assert_eq!(label(&foot, "Tab"), "Open wheel menu");
+        assert_eq!(label(&foot, "Space"), "跳跃");
+        assert_eq!(label(&foot, "W"), "向前移动");
+        assert_eq!(label(&foot, "E"), "拾取 / 交互");
+        assert_eq!(label(&foot, "CapsLock"), "特殊能力");
+        assert_eq!(label(&foot, "V"), "下一镜头");
+        assert_eq!(label(&foot, "1"), "武器槽位 1");
+        assert_eq!(label(&foot, "Tab"), "打开武器轮盘");
         let aim = state_view(&m, state("aim").unwrap());
-        assert_eq!(label(&aim, "X"), "Switch shoulder");
-        assert_eq!(label(&aim, "V"), "Accurate aim");
+        assert_eq!(label(&aim, "X"), "切换肩位");
+        assert_eq!(label(&aim, "V"), "精确瞄准");
         let car = state_view(&m, state("car").unwrap());
-        assert_eq!(label(&car, "A"), "Steer left");
-        assert_eq!(label(&car, "Q"), "Radio menu");
-        assert_eq!(label(&car, "G"), "Vehicle horn");
+        assert_eq!(label(&car, "A"), "向左转向");
+        assert_eq!(label(&car, "Q"), "电台菜单");
+        assert_eq!(label(&car, "G"), "载具喇叭");
         let radio = state_view(&m, state("radio").unwrap());
-        assert_eq!(label(&radio, "Mouse2"), "Radio rail (hold)");
+        assert_eq!(label(&radio, "Mouse2"), "电台侧栏（按住）");
         let menu = state_view(&m, state("menu").unwrap());
-        assert_eq!(label(&menu, "Space"), "Menu accept");
+        assert_eq!(label(&menu, "Space"), "菜单确认");
         // the F-keys the plug-in uses itself are internal, never on the board
-        assert!(foot.keys.get("F22").is_some_and(|s| s.controls.iter().any(|c| c.label == "Context")));
+        assert!(foot.keys.get("F22").is_some_and(|s| s.controls.iter().any(|c| c.label == "交互")));
         // what E really sends: one row per game action, with how it gets there
         let rows = key_rows(&m, &foot.keys["E"]);
         let pick = rows.iter().find(|r| r.kind == RowKind::Action("PICKUP".into())).unwrap();
-        assert_eq!((pick.when.as_str(), &pick.src), ("short press (0-80 ms)", &RowSrc::Hidden { key: "F21".into() }));
+        assert_eq!((pick.when.as_str(), &pick.src), ("短按（0-80 毫秒）", &RowSrc::Hidden { key: "F21".into() }));
         let loot = rows.iter().find(|r| r.kind == RowKind::Action("LOOT".into())).unwrap();
-        assert_eq!(loot.when, "short press (115-195 ms) or hold");
+        assert_eq!(loot.when, "短按（115-195 毫秒） 或 长按");
         assert_eq!(rows.iter().filter(|r| r.kind == RowKind::Action("LOOT".into())).count(), 1);
         assert!(rows.iter().any(|r| matches!(r.kind, RowKind::Also(_))));
         let w = key_rows(&m, &foot.keys["W"]);

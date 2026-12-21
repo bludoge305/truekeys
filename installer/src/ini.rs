@@ -182,7 +182,7 @@ pub fn merge(user_text: &str, base_text: &str, new_text: &str) -> (String, Vec<(
         out.push(String::new());
         out.push(sec.header.clone().expect("checked above"));
         out.extend(sec.lines.iter().cloned());
-        kept.push((sec.name.clone(), vec!["(whole section)".to_string()]));
+        kept.push((sec.name.clone(), vec!["（整个分区）".to_string()]));
     }
     let mut text = out.join("\n");
     if new_text.ends_with('\n') && !text.ends_with('\n') {

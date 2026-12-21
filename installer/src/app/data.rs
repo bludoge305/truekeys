@@ -95,7 +95,7 @@ impl Settings {
     pub fn text(&self) -> String {
         let b = |v: bool| if v { "on" } else { "off" };
         format!(
-            "# truekeys app settings (the app rewrites this file)\n\
+            "# truekeys 应用设置（本文件由应用重写）\n\
              game_folder = {}\nverify_swap = {}\nauto_rollback = {}\nbackups_keep = {}\n\
              cycle_hotkey = {}\npanic_hotkey = {}\nactive_profile = {}\npending_label = {}\npending_since = {}\n",
             self.game_folder,

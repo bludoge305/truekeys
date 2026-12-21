@@ -289,9 +289,9 @@ impl BindingsTab {
                 None => {
                     self.ed = None;
                     self.load_error = Some(if path.parent().is_some_and(|p| p.is_dir()) {
-                        "There's no truekeys.ini in the game folder yet. Install truekeys (Install tab), or start the game once: truekeys writes the default file.".into()
+                        "游戏文件夹中还没有 truekeys.ini。请先安装 truekeys（“安装”标签页），或启动一次游戏：truekeys 会写入默认文件。".into()
                     } else {
-                        "The game folder can't be read. Choose it again on the Install tab.".into()
+                        "无法读取游戏文件夹。请在“安装”标签页中重新选择。".into()
                     });
                 }
             }
@@ -310,7 +310,7 @@ impl BindingsTab {
                             ed.base = text.clone();
                             ed.set_text(text);
                             ed.undo.clear();
-                            shared.toast("truekeys.ini changed outside the app: loaded the new file.", true);
+                            shared.toast("truekeys.ini 在应用外被修改：已加载新文件。", true);
                         }
                     }
                 }
@@ -331,11 +331,11 @@ impl BindingsTab {
         match shared.active_preset() {
             Some((id, name, false)) => {
                 if let Err(e) = shared.profiles.write_text(&id, &ed.text) {
-                    shared.toast(format!("Couldn't update the preset {name}: {e}"), false);
+                    shared.toast(format!("无法更新预设 {name}：{e}"), false);
                 }
                 shared.apply(ed.text.clone(), &name, Some(id));
             }
-            _ => shared.apply(ed.text.clone(), "Bindings", None),
+            _ => shared.apply(ed.text.clone(), "按键绑定", None),
         }
     }
 
@@ -348,17 +348,17 @@ impl BindingsTab {
     fn preset_menu(&mut self, ui: &mut egui::Ui, shared: &mut Shared) {
         let active = shared.active_preset();
         let dirty = self.dirty();
-        let edited = |name: &str| if dirty { format!("{name} (edited)") } else { name.to_string() };
+        let edited = |name: &str| if dirty { format!("{name}（已修改）") } else { name.to_string() };
         let shown = match &active {
             Some((_, name, _)) => edited(name),
-            None => "No preset".to_string(),
+            None => "无预设".to_string(),
         };
         let active_id = active.as_ref().map(|a| a.0.clone()).unwrap_or_default();
         let mut pick: Option<String> = None;
         egui::ComboBox::from_id_salt("preset-menu").width(230.0).height(420.0).selected_text(RichText::new(shown).color(theme::TEXT)).show_ui(ui, |ui| {
-            ui.label(RichText::new("YOUR PRESETS").size(11.0).color(theme::FAINT));
+            ui.label(RichText::new("你的预设").size(11.0).color(theme::FAINT));
             if shared.profiles.list.is_empty() {
-                ui.label(theme::muted("None yet"));
+                ui.label(theme::muted("暂无"));
             }
             for p in shared.profiles.list.clone() {
                 let text = if p.hotkey.is_empty() { p.name.clone() } else { format!("{}    {}", p.name, p.hotkey) };
@@ -367,7 +367,7 @@ impl BindingsTab {
                 }
             }
             ui.separator();
-            ui.label(RichText::new("BUILT IN").size(11.0).color(theme::FAINT));
+            ui.label(RichText::new("内置").size(11.0).color(theme::FAINT));
             for p in presets::PRESETS {
                 let id = format!("builtin:{}", p.id);
                 if ui.selectable_label(active_id == id, p.label).on_hover_text(p.description).clicked() {
@@ -375,17 +375,17 @@ impl BindingsTab {
                 }
             }
             ui.separator();
-            if ui.selectable_label(false, "Save as a new preset…").clicked() {
+            if ui.selectable_label(false, "另存为新预设…").clicked() {
                 self.save_as = Some(String::new());
             }
             ui.separator();
-            if ui.selectable_label(false, "Import a preset…").on_hover_text("Add a preset someone shared (a .ini file). You can also drop the file on this window.").clicked() {
-                if let Some(path) = rfd::FileDialog::new().add_filter("truekeys preset", &["ini", "txt"]).pick_file() {
+            if ui.selectable_label(false, "导入预设…").on_hover_text("添加他人分享的预设（.ini 文件）。也可以把文件拖到此窗口。").clicked() {
+                if let Some(path) = rfd::FileDialog::new().add_filter("truekeys 预设", &["ini", "txt"]).pick_file() {
                     self.open_import(&path, shared);
                 }
             }
-            if ui.selectable_label(false, "Export to share…").on_hover_text("Save the bindings shown here as a file to share. Anyone can import it, on any truekeys version.").clicked() {
-                export_dialog(shared, active.as_ref().map_or("My truekeys keys", |a| a.1.as_str()), self.ed.as_ref().map(|e| e.text.as_str()));
+            if ui.selectable_label(false, "导出分享…").on_hover_text("将此处显示的绑定保存为可分享的文件。任何人在任何 truekeys 版本上都能导入。").clicked() {
+                export_dialog(shared, active.as_ref().map_or("我的 truekeys 按键", |a| a.1.as_str()), self.ed.as_ref().map(|e| e.text.as_str()));
             }
         });
         if let Some(id) = pick.filter(|id| *id != active_id || dirty) {
@@ -401,7 +401,7 @@ impl BindingsTab {
     pub fn open_import(&mut self, path: &std::path::Path, shared: &mut Shared) {
         let stem = path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
         let Some(raw) = crate::app::files::read_text(path) else {
-            shared.toast(format!("Couldn't read {}.", path.display()), false);
+            shared.toast(format!("无法读取 {}。", path.display()), false);
             return;
         };
         match share::read(&stem, &raw) {
@@ -420,20 +420,20 @@ impl BindingsTab {
         let mut cancel = false;
         let m = egui::Modal::new(egui::Id::new("import")).frame(egui::Frame::new().fill(theme::PANEL).stroke(Stroke::new(1.0_f32, theme::LINE)).corner_radius(14).inner_margin(20)).show(ctx, |ui| {
             ui.set_width(540.0);
-            ui.label(RichText::new("Import a preset").size(18.0).strong());
+            ui.label(RichText::new("导入预设").size(18.0).strong());
             let made = match (&inc.made_with, &inc.from) {
-                (Some(v), _) if v == share::VERSION => format!("Made with truekeys {v}, this version."),
-                (Some(v), _) => format!("Made with truekeys {v}. Brought up to this version's defaults: its own changes stay, newer default fixes come in."),
-                (None, Some(_)) => "Made with an earlier truekeys. Brought up to this version's defaults: its own changes stay, newer default fixes come in.".to_string(),
-                (None, None) => "Based on this version's defaults.".to_string(),
+                (Some(v), _) if v == share::VERSION => format!("由此版本的 truekeys {v} 制作。"),
+                (Some(v), _) => format!("由 truekeys {v} 制作。已适配当前版本的默认设置：原有改动保留，并合入新版默认修复。"),
+                (None, Some(_)) => "由更早版本的 truekeys 制作。已适配当前版本的默认设置：原有改动保留，并合入新版默认修复。".to_string(),
+                (None, None) => "基于当前版本的默认设置。".to_string(),
             };
             ui.label(theme::muted(made));
             ui.add_space(10.0);
-            ui.label(RichText::new("Name").color(theme::MUTED).size(13.0));
+            ui.label(RichText::new("名称").color(theme::MUTED).size(13.0));
             ui.add(egui::TextEdit::singleline(name).desired_width(f32::INFINITY).margin(egui::vec2(10.0, 8.0)));
             ui.add_space(10.0);
             let n = inc.changed_keys();
-            ui.label(RichText::new(if n == 0 { "Changes: none, these are the default bindings".to_string() } else { format!("Changes from the default bindings: {n} key{}", if n == 1 { "" } else { "s" }) }).color(theme::TEXT).size(14.0));
+            ui.label(RichText::new(if n == 0 { "改动：无，这就是默认绑定".to_string() } else { format!("相对默认绑定的改动：{n} 个按键") }).color(theme::TEXT).size(14.0));
             if n > 0 {
                 egui::Frame::new().fill(theme::RAISED).corner_radius(8).inner_margin(egui::Margin::symmetric(12, 8)).show(ui, |ui| {
                     ui.set_width(ui.available_width());
@@ -453,7 +453,7 @@ impl BindingsTab {
             }
             if !inc.problems.is_empty() {
                 ui.add_space(8.0);
-                ui.label(RichText::new(format!("{} line{} truekeys will skip:", inc.problems.len(), if inc.problems.len() == 1 { "" } else { "s" })).color(theme::WARN).size(13.0));
+                ui.label(RichText::new(format!("truekeys 将跳过 {} 行有问题内容：", inc.problems.len())).color(theme::WARN).size(13.0));
                 for p in inc.problems.iter().take(4) {
                     ui.label(RichText::new(p).color(theme::MUTED).size(12.5));
                 }
@@ -461,13 +461,13 @@ impl BindingsTab {
             ui.add_space(14.0);
             ui.horizontal(|ui| {
                 let ok = !name.trim().is_empty() && !shared.busy();
-                if ui.add_enabled(ok, theme::primary("Add and use")).on_hover_text("Add it to your presets and put it in the game").clicked() {
+                if ui.add_enabled(ok, theme::primary("添加并使用")).on_hover_text("添加到你的预设并应用到游戏").clicked() {
                     done = Some(true);
                 }
-                if ui.add_enabled(!name.trim().is_empty(), egui::Button::new("Add to my presets")).clicked() {
+                if ui.add_enabled(!name.trim().is_empty(), egui::Button::new("添加到我的预设")).clicked() {
                     done = Some(false);
                 }
-                if ui.button("Cancel").clicked() {
+                if ui.button("取消").clicked() {
                     cancel = true;
                 }
             });
@@ -485,7 +485,7 @@ impl BindingsTab {
             Ok(p) => {
                 shared.register_hotkeys();
                 if !use_it {
-                    shared.toast(format!("Added {} to your presets.", p.name), true);
+                    shared.toast(format!("已将 {} 添加到你的预设。", p.name), true);
                 } else if self.dirty() {
                     // Unsaved changes here: ask first, as switching presets does.
                     self.switch_to = Some(p.id);
@@ -493,7 +493,7 @@ impl BindingsTab {
                     shared.apply_profile(&p.id);
                 }
             }
-            Err(e) => shared.toast(format!("Couldn't add the preset: {e}"), false),
+            Err(e) => shared.toast(format!("无法添加预设：{e}"), false),
         }
     }
 
@@ -503,15 +503,15 @@ impl BindingsTab {
             let mut done = None;
             let m = egui::Modal::new(egui::Id::new("save-as")).frame(egui::Frame::new().fill(theme::PANEL).stroke(Stroke::new(1.0_f32, theme::LINE)).corner_radius(14).inner_margin(20)).show(ctx, |ui| {
                 ui.set_width(400.0);
-                ui.label(RichText::new("Save as a new preset").size(18.0).strong());
-                ui.label(theme::muted("Your current bindings become a preset of your own. It's put in the game too."));
+                ui.label(RichText::new("另存为新预设").size(18.0).strong());
+                ui.label(theme::muted("将当前按键绑定保存为你自己的预设，同时也会应用到游戏中。"));
                 ui.add_space(10.0);
-                let r = ui.add(egui::TextEdit::singleline(name).hint_text("Driving, Southpaw, My keys…").desired_width(f32::INFINITY).margin(egui::vec2(10.0, 8.0)));
+                let r = ui.add(egui::TextEdit::singleline(name).hint_text("驾驶、左手、我的按键…").desired_width(f32::INFINITY).margin(egui::vec2(10.0, 8.0)));
                 r.request_focus();
                 ui.add_space(12.0);
                 ui.horizontal(|ui| {
                     let ok = !name.trim().is_empty();
-                    if ui.add_enabled(ok, theme::primary("Save preset")).clicked() || (ok && ui.input(|i| i.key_pressed(egui::Key::Enter))) {
+                    if ui.add_enabled(ok, theme::primary("保存预设")).clicked() || (ok && ui.input(|i| i.key_pressed(egui::Key::Enter))) {
                         done = Some(true);
                     }
                     if ui.button("Cancel").clicked() {
@@ -532,7 +532,7 @@ impl BindingsTab {
                                 shared.register_hotkeys();
                                 shared.apply(ed.text.clone(), &p.name, Some(p.id));
                             }
-                            Err(e) => shared.toast(format!("Couldn't save the preset: {e}"), false),
+                            Err(e) => shared.toast(format!("无法保存预设：{e}"), false),
                         }
                     }
                 }
@@ -544,14 +544,14 @@ impl BindingsTab {
             let mut done = None;
             let m = egui::Modal::new(egui::Id::new("switch")).frame(egui::Frame::new().fill(theme::PANEL).stroke(Stroke::new(1.0_f32, theme::LINE)).corner_radius(14).inner_margin(20)).show(ctx, |ui| {
                 ui.set_width(420.0);
-                ui.label(RichText::new("Switch preset?").size(18.0).strong());
-                ui.label(theme::muted("Your bindings have unsaved changes. Switching puts the other preset in the game and drops them."));
+                ui.label(RichText::new("切换预设？").size(18.0).strong());
+                ui.label(theme::muted("你的绑定有未保存的改动。切换后会把另一个预设应用到游戏，并丢弃这些改动。"));
                 ui.add_space(12.0);
                 ui.horizontal(|ui| {
-                    if ui.add(theme::primary("Switch and drop changes")).clicked() {
+                    if ui.add(theme::primary("切换并放弃改动")).clicked() {
                         done = Some(true);
                     }
-                    if ui.button("Keep editing").clicked() {
+                    if ui.button("继续编辑").clicked() {
                         done = Some(false);
                     }
                 });
@@ -578,22 +578,22 @@ impl BindingsTab {
     pub fn top_bar(&mut self, ui: &mut egui::Ui, shared: &mut Shared) {
         let Some(ed) = self.ed.as_mut() else { return };
         let dirty = ed.dirty();
-        let save = ui.add_enabled(dirty && !shared.busy(), theme::primary(if shared.busy() { "Saving…" } else { "Save" })).on_hover_text("Write truekeys.ini (Ctrl+S). A backup is taken first.");
-        if ui.add_enabled(!ed.redo.is_empty(), egui::Button::new("Redo")).on_hover_text("Ctrl+Y").clicked() {
+        let save = ui.add_enabled(dirty && !shared.busy(), theme::primary(if shared.busy() { "正在保存…" } else { "保存" })).on_hover_text("写入 truekeys.ini（Ctrl+S）。写入前会先创建备份。");
+        if ui.add_enabled(!ed.redo.is_empty(), egui::Button::new("重做")).on_hover_text("Ctrl+Y").clicked() {
             ed.redo();
         }
-        if ui.add_enabled(!ed.undo.is_empty(), egui::Button::new("Undo")).on_hover_text("Ctrl+Z").clicked() {
+        if ui.add_enabled(!ed.undo.is_empty(), egui::Button::new("撤销")).on_hover_text("Ctrl+Z").clicked() {
             ed.undo();
         }
         if dirty {
-            ui.label(RichText::new("Unsaved changes").color(theme::WARN).size(13.0));
+            ui.label(RichText::new("有未保存的改动").color(theme::WARN).size(13.0));
         }
         if save.clicked() {
             self.save(shared);
         }
         ui.add_space(6.0);
         self.preset_menu(ui, shared);
-        ui.label(RichText::new("Preset").color(theme::FAINT).size(13.0));
+        ui.label(RichText::new("预设").color(theme::FAINT).size(13.0));
     }
 
     pub fn ui(&mut self, ctx: &egui::Context, shared: &mut Shared) {
@@ -605,10 +605,10 @@ impl BindingsTab {
                     ui.add_space(ui.available_height() * 0.18);
                     theme::card().show(ui, |ui| {
                         ui.set_width(ui.available_width());
-                        theme::title(ui, "No bindings to edit yet", None);
-                        ui.label(theme::muted(self.load_error.clone().unwrap_or_else(|| "Pick the game folder first. Your key bindings show up here once truekeys is installed.".into())));
+                        theme::title(ui, "还没有可编辑的绑定", None);
+                        ui.label(theme::muted(self.load_error.clone().unwrap_or_else(|| "请先选择游戏文件夹。安装 truekeys 后，按键绑定会显示在这里。".into())));
                         ui.add_space(10.0);
-                        if ui.add(theme::primary("Go to Install")).clicked() {
+                        if ui.add(theme::primary("前往安装")).clicked() {
                             shared.show_install = true;
                         }
                     });
@@ -705,12 +705,12 @@ impl BindingsTab {
             });
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 let n = ed.warnings.len();
-                let (text, color) = if n == 0 { ("No issues".to_string(), theme::GOOD) } else { (format!("{n} issue{}", if n == 1 { "" } else { "s" }), theme::WARN) };
-                if theme::pill(ui, &text, color).interact(Sense::click()).on_hover_text("Show the issues").clicked() {
+                let (text, color) = if n == 0 { ("没有问题".to_string(), theme::GOOD) } else { (format!("{n} 个问题"), theme::WARN) };
+                if theme::pill(ui, &text, color).interact(Sense::click()).on_hover_text("查看问题").clicked() {
                     self.drawer = Drawer::Issues;
                     self.drawer_open = true;
                 }
-                ui.add(egui::TextEdit::singleline(&mut self.search).hint_text("Search actions or keys").desired_width(240.0).margin(egui::vec2(10.0, 6.0)));
+                ui.add(egui::TextEdit::singleline(&mut self.search).hint_text("搜索动作或按键").desired_width(240.0).margin(egui::vec2(10.0, 6.0)));
             });
         });
         // Banners: what waits for the game to close; a change made outside the app.
@@ -718,16 +718,16 @@ impl BindingsTab {
             let (added, removed) = crate::editor::swap::native_diff(&ed.base, &text);
             let n = added.len() + removed.len();
             ui.add_space(8.0);
-            banner(ui, theme::ACCENT, &format!("{n} native key change{} from \"{}\" will be written when the game closes (changing them mid-game can crash it).", if n == 1 { "" } else { "s" }, shared.settings.pending_label), None);
+            banner(ui, theme::ACCENT, &format!("来自“{}”的 {n} 项原生按键改动将在游戏关闭后写入（游戏中修改可能导致崩溃）。", shared.settings.pending_label), None);
         }
         if self.outside_change {
             ui.add_space(8.0);
             let mut reload = false;
-            banner(ui, theme::WARN, "truekeys.ini was changed outside the app while you had unsaved changes here.", Some(&mut |ui: &mut egui::Ui| {
-                if ui.button("Keep mine").clicked() {
+            banner(ui, theme::WARN, "你有未保存的改动时，truekeys.ini 在应用外被修改了。", Some(&mut |ui: &mut egui::Ui| {
+                if ui.button("保留我的修改").clicked() {
                     self.outside_change = false;
                 }
-                if ui.button("Load the file").clicked() {
+                if ui.button("加载文件").clicked() {
                     reload = true;
                 }
             }));
@@ -756,9 +756,9 @@ impl BindingsTab {
                 ui.spacing_mut().item_spacing.x = 5.0;
                 let (r, p) = ui.allocate_painter(egui::vec2(10.0, 10.0), Sense::hover());
                 p.circle_filled(r.rect.center(), 3.5, theme::ACCENT);
-                ui.label(RichText::new("Changed from the default").color(theme::MUTED).size(12.0));
+                ui.label(RichText::new("与默认不同").color(theme::MUTED).size(12.0));
             });
-            ui.label(RichText::new("Faded label: comes from a parent section").color(theme::FAINT).size(12.0));
+            ui.label(RichText::new("淡色文字：来自上级分区").color(theme::FAINT).size(12.0));
         });
     }
 
@@ -835,7 +835,7 @@ impl BindingsTab {
         self.drag_ghost(ui);
         if !numpad_used {
             ui.add_space(6.0);
-            ui.checkbox(&mut self.show_numpad, RichText::new("Show the numpad").color(theme::MUTED).size(12.0));
+            ui.checkbox(&mut self.show_numpad, RichText::new("显示数字键盘").color(theme::MUTED).size(12.0));
         }
     }
 
@@ -937,7 +937,7 @@ impl BindingsTab {
                         p.circle_filled(r.rect.center(), 3.5, cat_color(c.cat));
                         ui.label(&c.label);
                         if c.inherited {
-                            ui.label(RichText::new(format!("from [{}]", c.section.as_deref().unwrap_or(""))).color(theme::FAINT).size(12.0));
+                            ui.label(RichText::new(format!("来自 [{}]", c.section.as_deref().unwrap_or(""))).color(theme::FAINT).size(12.0));
                         }
                     });
                 }
@@ -1012,7 +1012,7 @@ impl BindingsTab {
             .frame(egui::Frame::new().fill(theme::PANEL).stroke(Stroke::new(1.0_f32, theme::LINE)).inner_margin(egui::Margin { left: 20, right: 20, top: 8, bottom: 12 }))
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
-                    for (d, name) in [(Drawer::Key, "Key".to_string()), (Drawer::Issues, count_label("Issues", n_issues)), (Drawer::Changes, count_label("Unsaved changes", n_changes))] {
+                    for (d, name) in [(Drawer::Key, "按键".to_string()), (Drawer::Issues, count_label("问题", n_issues)), (Drawer::Changes, count_label("未保存改动", n_changes))] {
                         if super::tab_button(ui, &name, self.drawer == d && self.drawer_open).clicked() {
                             if self.drawer == d {
                                 self.drawer_open = !self.drawer_open;
@@ -1023,7 +1023,7 @@ impl BindingsTab {
                         }
                     }
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if ui.add(theme::ghost(RichText::new(if self.drawer_open { "Hide" } else { "Show" }).color(theme::MUTED))).clicked() {
+                        if ui.add(theme::ghost(RichText::new(if self.drawer_open { "收起" } else { "展开" }).color(theme::MUTED))).clicked() {
                             self.drawer_open = !self.drawer_open;
                         }
                     });
@@ -1043,7 +1043,7 @@ impl BindingsTab {
     fn key_panel(&mut self, ui: &mut egui::Ui, shared: &mut Shared) {
         let Some(key) = self.selected.clone() else {
             ui.add_space(8.0);
-            ui.label(theme::muted("Click a key on the board to see and change what it does. Drag a key onto another to swap them."));
+            ui.label(theme::muted("点击键盘图上的按键可查看并修改其功能。将一个按键拖到另一个按键上可交换两者。"));
             return;
         };
         let state = self.state;
@@ -1055,24 +1055,24 @@ impl BindingsTab {
         ui.horizontal(|ui| {
             let name = key_label(&key);
             ui.label(RichText::new(if name.chars().count() == 1 && !name.chars().all(char::is_alphanumeric) { format!("{key} ({name})") } else { name }).size(18.0).strong().color(theme::TEXT));
-            ui.label(RichText::new(format!("in {}", state.label)).color(theme::MUTED));
+            ui.label(RichText::new(format!("在“{}”状态下", state.label)).color(theme::MUTED));
             if changed {
-                theme::pill(ui, "Changed", theme::ACCENT);
+                theme::pill(ui, "已修改", theme::ACCENT);
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if ui.add_enabled(changed, egui::Button::new("Reset to default")).clicked() {
+                if ui.add_enabled(changed, egui::Button::new("恢复默认")).clicked() {
                     let default = Doc::parse(crate::editor::default_ini());
                     ed.edit(shared, |d| ops::reset_key(d, &default, state.id, &key));
                 }
                 let has = slot.controls.iter().any(|c| !c.blocked);
-                if ui.add_enabled(has, egui::Button::new("Unbind key")).clicked() {
+                if ui.add_enabled(has, egui::Button::new("解除按键绑定")).clicked() {
                     ed.edit(shared, |d| ops::clear_key(d, state.id, &key));
                 }
-                if ui.add_enabled(has, egui::Button::new("Move to another key…")).clicked() {
+                if ui.add_enabled(has, egui::Button::new("移到其他按键…")).clicked() {
                     self.capture = Some(Capture::WholeKey { from: key.clone() });
                     self.capture_mods = egui::Modifiers::NONE;
                 }
-                if ui.add(theme::primary("Add action…")).on_hover_text("Give this key another action here").clicked() {
+                if ui.add(theme::primary("Add action…")).on_hover_text("为此按键在此状态下添加另一个动作").clicked() {
                     self.picker = Some(Picker { key: key.clone(), query: String::new(), to: AddTo::Section, unnamed: false, focus: true });
                 }
             });
@@ -1080,7 +1080,7 @@ impl BindingsTab {
         ui.add_space(6.0);
         let rows = model::key_rows(&ed.model, &slot);
         if rows.is_empty() {
-            ui.label(theme::muted("This key does nothing here. Add an action to give it one."));
+            ui.label(theme::muted("此按键在此状态下没有功能。添加一个动作即可赋予其功能。"));
             return;
         }
         // One list: a row per game action, its route and timing as small tags, its own buttons.
@@ -1109,7 +1109,7 @@ impl BindingsTab {
                     ui.add_space(6.0);
                     row_title(ui, row);
                     if let Some(m) = members {
-                        let t = if open { "Hide".to_string() } else { format!("{} action{}", m.len(), if m.len() == 1 { "" } else { "s" }) };
+                        let t = if open { "收起".to_string() } else { format!("{} 个动作", m.len()) };
                         if ui.add(theme::ghost(RichText::new(t).size(12.0).color(theme::ACCENT))).clicked() {
                             if open {
                                 self.expanded.remove(&id);
@@ -1125,11 +1125,11 @@ impl BindingsTab {
                             ui.add_space(150.0); // where the buttons appear: the tags stay put
                         }
                         if editable && show_buttons {
-                            if ui.add(egui::Button::new(RichText::new("Remove").size(12.5))).on_hover_text(remove_hint(row)).clicked() {
+                            if ui.add(egui::Button::new(RichText::new("移除").size(12.5))).on_hover_text(remove_hint(row)).clicked() {
                                 let (r2, k) = (row.clone(), key.clone());
                                 ed.edit(shared, |d| ops::remove_row(d, state.id, &k, &r2));
                             }
-                            if ui.add(egui::Button::new(RichText::new("Move…").size(12.5))).on_hover_text("Then press the key or mouse button it should go to").clicked() {
+                            if ui.add(egui::Button::new(RichText::new("移动…").size(12.5))).on_hover_text("然后按下要移动到的按键或鼠标键").clicked() {
                                 self.capture = Some(Capture::Row { row: row.clone(), from: key.clone() });
                                 self.capture_mods = egui::Modifiers::NONE;
                             }
@@ -1160,11 +1160,11 @@ impl BindingsTab {
                                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                                     ui.add_space(6.0);
                                     let one = model::Row { kind: model::RowKind::Action(a.clone()), src: row.src.clone(), when: row.when.clone(), cat: row.cat };
-                                    if ui.add(egui::Button::new(RichText::new("Remove").size(12.0))).on_hover_text(remove_hint(&one)).clicked() {
+                                    if ui.add(egui::Button::new(RichText::new("移除").size(12.0))).on_hover_text(remove_hint(&one)).clicked() {
                                         let k = key.clone();
                                         ed.edit(shared, |d| ops::remove_row(d, state.id, &k, &one));
                                     }
-                                    if ui.add(egui::Button::new(RichText::new("Move…").size(12.0))).on_hover_text("Then press the key or mouse button it should go to").clicked() {
+                                    if ui.add(egui::Button::new(RichText::new("移动…").size(12.0))).on_hover_text("然后按下要移动到的按键或鼠标键").clicked() {
                                         self.capture = Some(Capture::Row { row: one.clone(), from: key.clone() });
                                         self.capture_mods = egui::Modifiers::NONE;
                                     }
@@ -1190,7 +1190,7 @@ impl BindingsTab {
         let Some(ed) = self.ed.as_ref() else { return };
         if ed.warnings.is_empty() {
             ui.add_space(8.0);
-            ui.label(RichText::new("No issues: every key and action is one truekeys understands, nothing clashes, and everything the game needs has a key.").color(theme::GOOD));
+            ui.label(RichText::new("没有问题：所有按键和动作都能被 truekeys 识别，没有冲突，游戏所需的操作也都已绑定按键。").color(theme::GOOD));
             return;
         }
         let warnings = ed.warnings.clone();
@@ -1204,7 +1204,7 @@ impl BindingsTab {
                 p.circle_filled(r.rect.center(), 3.5, color);
                 ui.label(RichText::new(&w.text).color(theme::TEXT));
                 if let Some(sid) = w.state {
-                    if ui.add(theme::ghost(RichText::new("Show").color(theme::ACCENT))).clicked() {
+                    if ui.add(theme::ghost(RichText::new("查看").color(theme::ACCENT))).clicked() {
                         if let Some(s) = model::state(sid) {
                             self.state = s;
                         }
@@ -1221,14 +1221,14 @@ impl BindingsTab {
     fn changes_panel(&mut self, ui: &mut egui::Ui) {
         let Some(ed) = self.ed.as_ref() else { return };
         ui.horizontal(|ui| {
-            ui.selectable_value(&mut self.changes_vs_default, false, "Unsaved changes");
-            ui.selectable_value(&mut self.changes_vs_default, true, "Everything changed from the default");
+            ui.selectable_value(&mut self.changes_vs_default, false, "未保存的改动");
+            ui.selectable_value(&mut self.changes_vs_default, true, "相对默认的全部改动");
         });
         ui.add_space(6.0);
         let (a, b) = if self.changes_vs_default { (crate::editor::default_ini(), ed.text.as_str()) } else { (ed.base.as_str(), ed.text.as_str()) };
         let hunks = doc::diff_hunks(a, b, 1);
         if hunks.is_empty() {
-            ui.label(theme::muted(if self.changes_vs_default { "Your file is the default." } else { "Nothing unsaved." }));
+            ui.label(theme::muted(if self.changes_vs_default { "你的文件就是默认设置。" } else { "没有未保存的改动。" }));
             return;
         }
         egui::Frame::new().fill(theme::CAP_OFF).corner_radius(8).inner_margin(10).show(ui, |ui| {
@@ -1254,8 +1254,8 @@ impl BindingsTab {
     fn capture_overlay(&mut self, ctx: &egui::Context, shared: &mut Shared) {
         let Some(cap) = self.capture.clone() else { return };
         let what = match &cap {
-            Capture::Row { row, from } => format!("the new key for {} (now {})", row_label(row), key_label(from)),
-            Capture::WholeKey { from } => format!("the key that should do what {} does", key_label(from)),
+            Capture::Row { row, from } => format!("{} 的新按键（当前为 {}）", row_label(row), key_label(from)),
+            Capture::WholeKey { from } => format!("要接手 {} 功能的新按键", key_label(from)),
         };
         let screen = ctx.screen_rect();
         egui::Area::new(egui::Id::new("capture")).order(egui::Order::Foreground).fixed_pos(screen.min).show(ctx, |ui| {
@@ -1263,9 +1263,9 @@ impl BindingsTab {
             ui.painter().rect_filled(rect, CornerRadius::ZERO, Color32::from_black_alpha(170));
             let card = Rect::from_center_size(rect.center(), Vec2::new(460.0, 150.0));
             ui.painter().rect(card, CornerRadius::same(14), theme::RAISED, Stroke::new(1.0_f32, theme::ACCENT), egui::StrokeKind::Inside);
-            ui.painter().text(card.center() - Vec2::new(0.0, 28.0), egui::Align2::CENTER_CENTER, "Press a key or mouse button", egui::FontId::proportional(20.0), theme::TEXT);
+            ui.painter().text(card.center() - Vec2::new(0.0, 28.0), egui::Align2::CENTER_CENTER, "请按下一个按键或鼠标键", egui::FontId::proportional(20.0), theme::TEXT);
             ui.painter().text(card.center() + Vec2::new(0.0, 6.0), egui::Align2::CENTER_CENTER, &what, egui::FontId::proportional(13.5), theme::MUTED);
-            ui.painter().text(card.center() + Vec2::new(0.0, 40.0), egui::Align2::CENTER_CENTER, "Esc cancels", egui::FontId::proportional(12.0), theme::FAINT);
+            ui.painter().text(card.center() + Vec2::new(0.0, 40.0), egui::Align2::CENTER_CENTER, "按 Esc 取消", egui::FontId::proportional(12.0), theme::FAINT);
             let _ = resp;
         });
         // What was pressed?
@@ -1328,22 +1328,22 @@ impl BindingsTab {
         let modal = egui::Modal::new(egui::Id::new("action-picker")).frame(egui::Frame::new().fill(theme::PANEL).stroke(Stroke::new(1.0_f32, theme::LINE)).corner_radius(14).inner_margin(20)).show(ctx, |ui| {
             ui.set_width(640.0);
             ui.horizontal(|ui| {
-                ui.label(RichText::new(format!("Add an action to {}", key_label(&pk.key))).size(18.0).strong());
-                ui.label(theme::muted(format!("in {}", state.label)));
+                ui.label(RichText::new(format!("为 {} 添加动作", key_label(&pk.key))).size(18.0).strong());
+                ui.label(theme::muted(format!("在“{}”状态下", state.label)));
             });
             ui.add_space(8.0);
-            let edit = ui.add(egui::TextEdit::singleline(&mut pk.query).hint_text("Search: jump, reload, horn, map zoom…").desired_width(f32::INFINITY).margin(egui::vec2(10.0, 8.0)));
+            let edit = ui.add(egui::TextEdit::singleline(&mut pk.query).hint_text("搜索：跳跃、换弹、喇叭、地图缩放…").desired_width(f32::INFINITY).margin(egui::vec2(10.0, 8.0)));
             if pk.focus {
                 edit.request_focus();
                 pk.focus = false;
             }
             ui.add_space(6.0);
             ui.horizontal(|ui| {
-                ui.label(theme::muted("Add it as"));
-                ui.selectable_value(&mut pk.to, AddTo::Section, "This state, live").on_hover_text(format!("Goes in [{}]: works at once, also while the game runs.", state.sections[0]));
-                ui.selectable_value(&mut pk.to, AddTo::Native, "Native key").on_hover_text("The game's own binding: its prompts show this key. Applies when the game starts; each action has one native key.");
+                ui.label(theme::muted("添加方式"));
+                ui.selectable_value(&mut pk.to, AddTo::Section, "此状态，立即生效").on_hover_text(format!("写入 [{}]：立即生效，游戏运行时也可以。", state.sections[0]));
+                ui.selectable_value(&mut pk.to, AddTo::Native, "原生按键").on_hover_text("游戏自身的绑定：按键提示会显示这个键。游戏启动时生效；每个动作只能有一个原生按键。");
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    ui.checkbox(&mut pk.unnamed, RichText::new("Show unnamed and unusable actions").color(theme::MUTED).size(12.0));
+                    ui.checkbox(&mut pk.unnamed, RichText::new("显示未命名及不可用的动作").color(theme::MUTED).size(12.0));
                 });
             });
             ui.add_space(6.0);
@@ -1358,7 +1358,7 @@ impl BindingsTab {
                 .collect();
             egui::ScrollArea::vertical().max_height(400.0).auto_shrink([false, false]).show(ui, |ui| {
                 if hits.is_empty() && opts.is_empty() {
-                    ui.label(theme::muted("No action matches."));
+                    ui.label(theme::muted("没有匹配的动作。"));
                 }
                 for (name, label, about) in opts {
                     let now = self_opts.get(*name).cloned().flatten();
@@ -1368,15 +1368,15 @@ impl BindingsTab {
                             let (r, p) = ui.allocate_painter(egui::vec2(4.0, 18.0), Sense::hover());
                             p.rect_filled(r.rect, CornerRadius::same(2), theme::ACCENT);
                             ui.label(RichText::new(*label).color(theme::TEXT).size(14.5));
-                            ui.label(RichText::new("truekeys key").color(theme::FAINT).size(12.0));
+                            ui.label(RichText::new("truekeys 选项键").color(theme::FAINT).size(12.0));
                             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                                 ui.label(RichText::new(*name).monospace().size(11.5).color(theme::FAINT));
                             });
                         });
                         let where_now = match &now {
-                            Some(k) if crate::editor::keys::key_eq(k, &pk.key) => "Already on this key.".to_string(),
-                            Some(k) => format!("Moves here from {}: one key at a time.", key_label(k)),
-                            None => "Off now: this gives it a key.".to_string(),
+                            Some(k) if crate::editor::keys::key_eq(k, &pk.key) => "已在此按键上。".to_string(),
+                            Some(k) => format!("将从 {} 移到这里：一个功能只占一个键。", key_label(k)),
+                            None => "当前已关闭：此操作会赋予它一个按键。".to_string(),
                         };
                         ui.label(RichText::new(format!("{about} {where_now}")).color(theme::MUTED).size(12.5));
                     });
@@ -1404,7 +1404,7 @@ impl BindingsTab {
                             });
                         });
                         if a.control == actions::GameControl::None {
-                            ui.label(RichText::new("No control in this game: a key bound to it does nothing.").color(theme::WARN).size(12.0));
+                            ui.label(RichText::new("本游戏中没有对应控制项：绑定此动作的按键不会有任何作用。").color(theme::WARN).size(12.0));
                         }
                         if !a.purpose.is_empty() {
                             ui.label(RichText::new(&a.purpose).color(theme::MUTED).size(12.5));
@@ -1421,7 +1421,7 @@ impl BindingsTab {
                 }
             });
             ui.add_space(8.0);
-            if ui.button("Cancel").clicked() {
+            if ui.button("取消").clicked() {
                 close = true;
             }
         });
@@ -1456,7 +1456,7 @@ impl BindingsTab {
         ui.columns(2, |cols| {
             theme::card().show(&mut cols[0], |ui| {
                 ui.set_width(ui.available_width());
-                theme::title(ui, "Mouse and timing", Some("From truekeys.ini; Save on the Bindings tab writes them."));
+                theme::title(ui, "鼠标与时间", Some("来自 truekeys.ini；在“按键绑定”标签页点击保存后写入。"));
                 for (section, key, label, note, lo, hi, whole) in OPTION_ROWS {
                     let current = if *section == "mouse" { ed.model.mouse_option(key) } else { ed.model.option(key) }.unwrap_or("").to_string();
                     let mut set = None;
@@ -1468,7 +1468,7 @@ impl BindingsTab {
                 }
                 theme::divider(ui);
                 let mut log = ed.model.option("log").is_some_and(|v| v.eq_ignore_ascii_case("on"));
-                theme::row(ui, "Write a log while playing", Some("For reporting a problem. Off saves frame time and disk space."), |ui| {
+                theme::row(ui, "游玩时写入日志", Some("用于反馈问题。关闭可节省帧时间和磁盘空间。"), |ui| {
                     if theme::toggle(ui, &mut log).changed() {
                         let val = if log { "on" } else { "off" };
                         ed.edit(shared, |d| ops::set_option(d, "options", "log", val));
@@ -1477,24 +1477,24 @@ impl BindingsTab {
             });
             theme::card().show(&mut cols[1], |ui| {
                 ui.set_width(ui.available_width());
-                theme::title(ui, "Files", Some("Your bindings as a truekeys.ini file."));
-                theme::row(ui, "A truekeys.ini file", Some("Open one, or save yours elsewhere."), |ui| {
-                    if ui.button("Export…").clicked() {
+                theme::title(ui, "文件", Some("将你的绑定保存为 truekeys.ini 文件。"));
+                theme::row(ui, "truekeys.ini 文件", Some("打开已有文件，或将你的文件另存到其他地方。"), |ui| {
+                    if ui.button("导出…").clicked() {
                         if let Some(path) = rfd::FileDialog::new().set_file_name("truekeys.ini").save_file() {
                             match std::fs::write(&path, &ed.text) {
-                                Ok(()) => shared.toast(format!("Exported to {}.", path.display()), true),
-                                Err(e) => shared.toast(format!("Couldn't export: {e}"), false),
+                                Ok(()) => shared.toast(format!("已导出到 {}。", path.display()), true),
+                                Err(e) => shared.toast(format!("导出失败：{e}"), false),
                             }
                         }
                     }
-                    if ui.button("Open…").clicked() {
+                    if ui.button("打开…").clicked() {
                         if let Some(path) = rfd::FileDialog::new().add_filter("truekeys.ini", &["ini", "txt"]).pick_file() {
                             match crate::app::files::read_text(&path) {
                                 Some(t) => {
                                     ed.set_text(t);
-                                    shared.toast("Opened: review it on the Bindings tab, then Save.", true);
+                                    shared.toast("已打开：请在“按键绑定”标签页检查后保存。", true);
                                 }
-                                None => shared.toast("Couldn't read that file.", false),
+                                None => shared.toast("无法读取该文件。", false),
                             }
                         }
                     }
@@ -1508,10 +1508,10 @@ impl BindingsTab {
 pub fn export_dialog(shared: &mut Shared, name: &str, text: Option<&str>) {
     let Some(text) = text else { return };
     let file: String = name.chars().map(|c| if r#"\/:*?"<>|"#.contains(c) || c.is_control() { '_' } else { c }).collect();
-    if let Some(path) = rfd::FileDialog::new().add_filter("truekeys preset", &["ini"]).set_file_name(format!("{}.ini", file.trim())).save_file() {
+    if let Some(path) = rfd::FileDialog::new().add_filter("truekeys 预设", &["ini"]).set_file_name(format!("{}.ini", file.trim())).save_file() {
         match std::fs::write(&path, share::export_text(name, text)) {
-            Ok(()) => shared.toast(format!("Saved {}: share it, and anyone can import it.", path.display()), true),
-            Err(e) => shared.toast(format!("Couldn't save: {e}"), false),
+            Ok(()) => shared.toast(format!("已保存 {}：分享出去后，任何人都能导入。", path.display()), true),
+            Err(e) => shared.toast(format!("保存失败：{e}"), false),
         }
     }
 }
@@ -1519,11 +1519,11 @@ pub fn export_dialog(shared: &mut Shared, name: &str, text: Option<&str>) {
 /// A truekeys.ini section in plain words (the state it is, or its name).
 fn section_label(section: &str) -> String {
     match section {
-        "native" => "Native keys".into(),
-        "options" => "Options".into(),
-        "mouse" => "Mouse".into(),
-        "groups" => "Groups".into(),
-        "common" => "Every state".into(),
+        "native" => "原生按键".into(),
+        "options" => "选项".into(),
+        "mouse" => "鼠标".into(),
+        "groups" => "按键组".into(),
+        "common" => "所有状态".into(),
         s => STATES.iter().find(|st| st.sections[0] == s).map_or_else(|| format!("[{s}]"), |st| st.label.to_string()),
     }
 }
@@ -1531,9 +1531,9 @@ fn section_label(section: &str) -> String {
 /// ([section], key, label, note, lowest, highest, whole numbers only) for the Mouse and timing card.
 #[allow(clippy::type_complexity)]
 const OPTION_ROWS: &[(&str, &str, &str, &str, f64, f64, bool)] = &[
-    ("mouse", "sensitivity", "Mouse sensitivity", "1 is the default; higher turns faster (0.05 to 10).", 0.05, 10.0, false),
-    ("options", "tap_ms", "Tap time (ms)", "How long a tap action is held.", 10.0, 5000.0, true),
-    ("options", "hold_ms", "Hold time (ms)", "Held longer than this counts as a hold.", 10.0, 5000.0, true),
+    ("mouse", "sensitivity", "鼠标灵敏度", "默认值为 1；数值越大转向越快（0.05 到 10）。", 0.05, 10.0, false),
+    ("options", "tap_ms", "轻按时间（毫秒）", "轻按动作保持的时长。", 10.0, 5000.0, true),
+    ("options", "hold_ms", "长按时间（毫秒）", "按住超过此时长即视为长按。", 10.0, 5000.0, true),
 ];
 
 /// A number box: what is typed stays until Enter or a click elsewhere, then it is checked and held
@@ -1567,7 +1567,7 @@ fn number_field(ui: &mut egui::Ui, key: &str, current: &str, lo: f64, hi: f64, w
         }
     }
     if r.hovered() || r.has_focus() {
-        r.on_hover_text(format!("{} to {}; Enter to set, arrow up / down to step", format(lo), format(hi)));
+        r.on_hover_text(format!("{} 到 {}；按 Enter 设置，上下方向键微调", format(lo), format(hi)));
     }
     out
 }
@@ -1579,7 +1579,7 @@ fn action_name(ui: &mut egui::Ui, name: &str, size: f32) {
     let r = ui.label(RichText::new(label).size(size).color(theme::TEXT));
     ui.label(RichText::new(info.map_or(name, |i| i.name.as_str())).monospace().size(11.0).color(theme::FAINT));
     if info.is_some_and(|i| i.control == actions::GameControl::None) {
-        ui.label(RichText::new("no control in this game: does nothing").size(11.5).color(theme::WARN));
+        ui.label(RichText::new("本游戏中无对应控制项：不起作用").size(11.5).color(theme::WARN));
     }
     if let Some(p) = info.map(|i| i.purpose.as_str()).filter(|p| !p.is_empty()) {
         r.on_hover_text(p);
@@ -1591,9 +1591,9 @@ fn row_label(row: &model::Row) -> String {
     match &row.kind {
         model::RowKind::Action(a) => crate::editor::labels::prettify(a),
         model::RowKind::Group { label, .. } => label.clone(),
-        model::RowKind::Also(_) => "More game actions on this key".into(),
+        model::RowKind::Also(_) => "此按键上的更多游戏动作".into(),
         model::RowKind::Note(n) => n.clone(),
-        model::RowKind::Blocked => "Nothing".into(),
+        model::RowKind::Blocked => "无".into(),
     }
 }
 
@@ -1602,11 +1602,11 @@ fn row_title(ui: &mut egui::Ui, row: &model::Row) {
         model::RowKind::Action(a) => action_name(ui, a, 14.5),
         model::RowKind::Group { word, .. } => {
             ui.label(RichText::new(row_label(row)).size(14.5).color(theme::TEXT));
-            ui.label(RichText::new(word).monospace().size(11.0).color(theme::FAINT)).on_hover_text("A truekeys group: one key for several game actions that mean the same direction");
+            ui.label(RichText::new(word).monospace().size(11.0).color(theme::FAINT)).on_hover_text("truekeys 按键组：一个按键对应同一方向上的多个游戏动作");
         }
         model::RowKind::Also(_) => {
-            ui.label(RichText::new("More game actions on this key").size(14.5).color(theme::TEXT))
-                .on_hover_text("The game had these on the same controller button as this key's main action, for other prompts and minigames. truekeys keeps them here so those prompts work from the keyboard. Open the list to move or remove any of them.");
+            ui.label(RichText::new("此按键上的更多游戏动作").size(14.5).color(theme::TEXT))
+                .on_hover_text("游戏中这些动作与主功能共用同一个手柄按键，用于其他提示和小游戏。truekeys 将它们保留在这里，让这些提示也能用键盘操作。展开列表可移动或移除任意一项。");
         }
         model::RowKind::Note(n) => {
             let r = ui.label(RichText::new(n).size(14.5).color(theme::TEXT));
@@ -1618,7 +1618,7 @@ fn row_title(ui: &mut egui::Ui, row: &model::Row) {
             }
         }
         model::RowKind::Blocked => {
-            ui.label(RichText::new("Nothing here").size(14.5).color(theme::MUTED)).on_hover_text("This state's line is empty on purpose, so the parent sections don't answer for this key.");
+            ui.label(RichText::new("此处无功能").size(14.5).color(theme::MUTED)).on_hover_text("此状态的绑定行故意留空，这样上级分区就不会接管这个按键。");
         }
     }
 }
@@ -1630,22 +1630,22 @@ fn row_tags(row: &model::Row) -> Vec<String> {
         t.push(row.when.clone());
     }
     match &row.src {
-        model::RowSrc::Native => t.push("native key".into()),
-        model::RowSrc::Hidden { key } => t.push(format!("via hidden key {key}")),
-        model::RowSrc::Line { section, inherited: true, .. } => t.push(format!("from [{section}]")),
+        model::RowSrc::Native => t.push("原生按键".into()),
+        model::RowSrc::Hidden { key } => t.push(format!("经由隐藏键 {key}")),
+        model::RowSrc::Line { section, inherited: true, .. } => t.push(format!("来自 [{section}]")),
         model::RowSrc::Line { .. } => {}
-        model::RowSrc::Option { .. } => t.push("truekeys key".into()),
+        model::RowSrc::Option { .. } => t.push("truekeys 选项键".into()),
     }
     t
 }
 
 fn remove_hint(row: &model::Row) -> String {
     match &row.src {
-        model::RowSrc::Native => "Takes it off this key's [native] line (the game reads that at start)".into(),
-        model::RowSrc::Hidden { key } => format!("Takes it off the hidden key {key}: every key that presses {key} loses it"),
-        model::RowSrc::Line { section, inherited: true, .. } => format!("Takes it off this key in this state only; [{section}] stays as it is"),
-        model::RowSrc::Line { .. } => "Takes it off this key in this state".into(),
-        model::RowSrc::Option { name } => format!("Turns the {} off: it has no key until you give it one (Add action on any key)", ops::option_label(name).to_lowercase()),
+        model::RowSrc::Native => "从该按键的 [native] 行中移除（游戏在启动时读取该行）".into(),
+        model::RowSrc::Hidden { key } => format!("从隐藏键 {key} 上移除：所有按下 {key} 的按键都会失去此功能"),
+        model::RowSrc::Line { section, inherited: true, .. } => format!("仅在此状态下从该按键移除；[{section}] 保持不变"),
+        model::RowSrc::Line { .. } => "在此状态下从该按键移除".into(),
+        model::RowSrc::Option { name } => format!("关闭{}：在你重新为它指定按键前不生效（可在任意按键上“添加动作”）", ops::option_label(name)),
     }
 }
 
@@ -1672,24 +1672,24 @@ fn one_line(ui: &egui::Ui, text: String, size: f32, color: Color32, width: f32, 
 /// ("Vehicle horn" as "Horn": the state says it). The drawer and the hover show the whole label.
 fn cap_label(label: &str) -> String {
     let mut s = label.to_string();
-    for p in ["Vehicle ", "Game menu ", "Menu ", "Minigame ", "Wheel "] {
+    for p in ["载具", "游戏菜单", "菜单", "小游戏", "轮盘"] {
         if let Some(r) = s.strip_prefix(p).filter(|r| !r.is_empty()) {
             let mut ch = r.chars();
             s = ch.next().map(|f| f.to_uppercase().chain(ch).collect()).unwrap_or_default();
             break;
         }
     }
-    if let Some(i) = s.find(" (") {
+    if let Some(i) = s.find(" (").or_else(|| s.find("（")) {
         s.truncate(i);
     }
     if let Some(i) = s.find(" / ") {
         s.truncate(i);
     }
-    if let Some(rest) = s.strip_prefix("Weapon slot ") {
-        return format!("Slot {rest}");
+    if let Some(rest) = s.strip_prefix("武器槽位 ") {
+        return format!("槽位 {rest}");
     }
-    if let Some(rest) = s.strip_prefix("Acts as ") {
-        return format!("As {rest}");
+    if let Some(rest) = s.strip_prefix("作为 ") {
+        return rest.to_string();
     }
     s
 }

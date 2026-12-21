@@ -1,4 +1,4 @@
-// The app's Windows resources: icon, manifest and version information (what Explorer's
+﻿// The app's Windows resources: icon, manifest and version information (what Explorer's
 // Properties > Details shows). build.rs fills in the @...@ values and compiles it for Windows.
 // The manifest says what the app is and that it runs as the user (no elevation). It has no
 // indentation, manifestVersion on its own line and no uiAccess (false by default): an old YARA rule
@@ -23,7 +23,7 @@ BEGIN
         BLOCK "040904b0"
         BEGIN
             VALUE "CompanyName",      "FiveNine"
-            VALUE "FileDescription",  "truekeys: installer and bindings editor (keyboard and mouse controls plug-in)"
+            VALUE "FileDescription",  "truekeys：安装器与按键绑定编辑器（键盘和鼠标控制插件）"
             VALUE "FileVersion",      "@VER@"
             VALUE "InternalName",     "truekeys"
             VALUE "LegalCopyright",   "GNU GPL v3.0. Source: https://github.com/FiveNine/truekeys"

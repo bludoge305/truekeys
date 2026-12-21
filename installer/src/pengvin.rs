@@ -81,7 +81,7 @@ fn set_one(text: &str, table: &str, key: &str) -> Result<String, String> {
         let name = all[i].0.split('=').next().unwrap_or(key).trim_end().to_string();
         all[i].0 = format!("{name} = false  {NOTE}{value}");
     } else if let Some(Line::Key(n, _)) = all.iter().map(|(_, k)| k).find(|k| matches!(k, Line::Key(n, _) if *n == table || table.starts_with(&format!("{n}.")))) {
-        return Err(format!("{n} is written as an inline table"));
+        return Err(format!("{n} 使用了内联表写法"));
     } else if let Some(i) = all.iter().position(|(_, k)| matches!(k, Line::Table(t) if t == table)) {
         all.insert(i + 1, (noted(UNSET), Line::Other));
     } else if let Some(i) = all.iter().position(|(_, k)| matches!(k, Line::Key(n, _) if n.starts_with(&format!("{table}.")))) {
@@ -137,24 +137,24 @@ fn read(path: &Path) -> Result<String, String> {
     match std::fs::read_to_string(path) {
         Ok(t) => Ok(t),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(String::new()),
-        Err(e) => Err(format!("reading {}: {e}", path.display())),
+        Err(e) => Err(format!("读取 {} 失败：{e}", path.display())),
     }
 }
 
 /// Switches PengVIn's own keyboard mode off in `path`.
 pub fn switch_off(path: &Path, log: &mut Vec<String>) -> Result<(), String> {
-    let by_hand = "put keyboard_mouse = false under [input] and key_prompts = false under [dev.rico] there by hand";
+    let by_hand = "请手动在其中的 [input] 下添加 keyboard_mouse = false，并在 [dev.rico] 下添加 key_prompts = false";
     let old = read(path)?;
     let new = set(&old).map_err(|e| format!("{}: {e}; {by_hand}", path.display()))?;
     if new == old {
-        log.push(format!("PengVIn: its own keyboard mode is off already ({})", path.display()));
+        log.push(format!("PengVIn：自带的键盘模式已关闭（{}）", path.display()));
         return Ok(());
     }
     if let Some(d) = path.parent() {
-        std::fs::create_dir_all(d).map_err(|e| format!("making {}: {e}", d.display()))?;
+        std::fs::create_dir_all(d).map_err(|e| format!("创建 {} 失败：{e}", d.display()))?;
     }
-    write(path, &new).map_err(|e| format!("writing {}: {e}; {by_hand}", path.display()))?;
-    log.push(format!("PengVIn: switched its own keyboard mode and key prompts off ({})", path.display()));
+    write(path, &new).map_err(|e| format!("写入 {} 失败：{e}；{by_hand}", path.display()))?;
+    log.push(format!("PengVIn：已关闭其自带的键盘模式和按键提示（{}）", path.display()));
     Ok(())
 }
 
@@ -164,8 +164,8 @@ pub fn switch_back(path: &Path, log: &mut Vec<String>) -> Result<(), String> {
     if !old.contains(NOTE) {
         return Ok(());
     }
-    write(path, &unset(&old)).map_err(|e| format!("writing {}: {e}", path.display()))?;
-    log.push(format!("PengVIn: its keyboard settings are back as they were ({})", path.display()));
+    write(path, &unset(&old)).map_err(|e| format!("写入 {} 失败：{e}", path.display()))?;
+    log.push(format!("PengVIn：键盘设置已恢复原样（{}）", path.display()));
     Ok(())
 }
 

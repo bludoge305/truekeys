@@ -48,7 +48,7 @@ pub extern "system" fn truekeys_start(image_base: usize) {
     log::open();
     log::line(format_args!("truekeys-runtime {} started, image at {image_base:#x}", env!("CARGO_PKG_VERSION")));
     if !win::report() {
-        log::line(format_args!("windows functions missing; the runtime stays off"));
+        log::line(format_args!("缺少 Windows 函数；运行时保持关闭"));
         // It never reads truekeys.ini: the log is how anyone finds out why.
         log::set_enabled(true);
         return;
@@ -57,15 +57,15 @@ pub extern "system" fn truekeys_start(image_base: usize) {
         // SAFETY: the mapped supported image.
         let (keyboard, prompts) = unsafe { host_keyboard_mode(image_base) };
         if keyboard {
-            log::line(format_args!("PengVIn's own keyboard and mouse mode is on and works on the same game code; truekeys stays off."));
-            log::line(format_args!("To use truekeys, put keyboard_mouse = false under [input] in ~/.config/PengVIn/config.toml (the truekeys installer does it)"));
+            log::line(format_args!("PengVIn 自带的键鼠模式已开启并作用于同一段游戏代码；truekeys 保持关闭。"));
+            log::line(format_args!("要使用 truekeys，请在 ~/.config/PengVIn/config.toml 的 [input] 下添加 keyboard_mouse = false（truekeys 安装器会自动处理）"));
             log::set_enabled(true);
             return;
         }
         if prompts {
-            log::line(format_args!("PengVIn draws its own key prompts too: put key_prompts = false under [dev.rico] in ~/.config/PengVIn/config.toml"));
+            log::line(format_args!("PengVIn 还会绘制自己的按键提示：请在 ~/.config/PengVIn/config.toml 的 [dev.rico] 下添加 key_prompts = false"));
         }
-        log::line(format_args!("native host (PengVIn): no Windows underneath; the mouse comes from the display server"));
+        log::line(format_args!("原生宿主（PengVIn）：底层没有 Windows；鼠标输入来自显示服务器"));
     }
     fs::init();
     // SAFETY: the mapped supported image; every site's bytes are checked first.

@@ -1,55 +1,51 @@
 # AGENTS.md
 
-Instructions for AI coding agents working on truekeys. People should read
-[CONTRIBUTING.md](CONTRIBUTING.md). The rules are the same in both.
+供在本仓库工作的 AI 编程代理阅读的说明。人类请阅读
+[CONTRIBUTING.md](CONTRIBUTING.md)。两者规则相同。
 
-truekeys is a plug-in that gives one console build of a game native keyboard & mouse controls:
-each key sends the game's own control actions. The README covers how it works and where the code is.
+truekeys 是一个为游戏的某一主机版构建提供原生键盘与鼠标操控的插件：
+每个按键发送游戏自身的控制动作。README 介绍了工作原理和代码位置。
 
-## Hard rules
+## 硬性规则
 
-Don't break these, even when asked to "just make it work":
+即使被要求“只要能跑就行”，也不要违反：
 
-1. **Never controller input.** Don't add `pad:` targets to `config/truekeys.ini`. Don't write the
-   game's pad state, imitate a controller or pass the host's pad through while the keyboard and
-   mouse are in use (`host_pad = auto` hands the game to a real controller only while it is the
-   device in use; don't widen that). When the game only reacts
-   to a pad button, hook that check so it reads the game action (see `HIDDEN_BY_BINDING` in
-   `crates/controls/src/lib.rs`). If you can't find a native path, stop and report what you found.
-   Don't fall back to a pad mapping. The existing `Num8` / `Num5 = pad:LS_*` lean lines are a known
-   gap, not a pattern to copy.
-2. **One function, one key.** Before you bind anything, search `config/truekeys.ini` for both the
-   action and the key. If the function already has a key in that state, move it: remove the old
-   binding in the same change. Never add a second key, whether a `key:` alias or a duplicate action
-   line. One key may carry several actions only when they are the same function in different
-   contexts. The only exception is `[menu]` / `[map]`, which keep the usual PC extras (back on
-   Esc / Backspace / right-click, accept on Enter / Space / left-click, wheel for up / down). Don't
-   add other second keys there either.
+1. **绝不使用手柄输入。** 不要在 `config/truekeys.ini` 中添加 `pad:` 目标。不要写入
+   游戏的手柄状态、模拟手柄，或在键鼠使用时放行宿主手柄
+   （`host_pad = auto` 只会在真实手柄成为当前使用设备时把游戏交给它；不要扩大这一范围）。
+   当游戏只响应
+   手柄按键时，请挂钩该检查，让它读取游戏动作（参见
+   `crates/controls/src/lib.rs` 中的 `HIDDEN_BY_BINDING`）。如果找不到原生方案，请停下并汇报发现。
+   不要退而使用手柄映射。现有的 `Num8` / `Num5 = pad:LS_*` 倾斜绑定行是已知缺口，不是可照抄的模板。
+2. **一个功能，一个按键。** 绑定之前，请先在 `config/truekeys.ini` 中同时搜索该
+   动作和该按键。如果该功能在该状态下已有按键，请移动它：在同一次改动中移除旧绑定。
+   绝不添加第二按键，无论是 `key:` 别名还是重复的动作行。
+   只有同一功能在不同上下文中的多个动作才能由同一个按键携带。唯一例外是
+   `[menu]` / `[map]`，它们保留常见 PC 习惯（返回：Esc / Backspace / 右键；确认：Enter / Space / 左键；滚轮：上/下）。不要在
+   那里添加其他第二按键。
 
-## Working in this repo
+## 在本仓库工作
 
-- Layout: `crates/host` (Windows plumbing, `no_std`), `crates/controls` (the controls),
-  `crates/runtime` (the DLL), `installer/`, `tools/`, `config/truekeys.ini` (the default bindings;
-  its header documents the format). Keep this layout. Don't move or duplicate crates.
-- Tests:
-  `cargo test --target x86_64-unknown-linux-gnu -p truekeys-host -p truekeys-controls -p truekeys-runtime`,
-  `cargo test --target x86_64-unknown-linux-gnu` in `installer/`,
-  `python3 -m unittest discover -s patcher`.
-- After a committed change to `config/truekeys.ini`, run `tools/previous_defaults.py` and commit
-  `config/previous/`.
-- Game addresses are for the supported build only (README). Check any new hook target against its
-  first bytes, the way the existing hooks do.
-- Never commit game files, extracted assets or decompiled code.
-- **Keyboard layouts.** Keys are read by virtual-key code, which follows the label printed on the
-  key, so WASD is ZQSD on AZERTY. Don't hard-code keys in the code (`b'W'`, `0x51` for Q, ...) for
-  something a player presses. Every such key comes from `truekeys.ini`. If a feature follows
-  another function's key (the map's panning, the ATM amount keys and walking), resolve that key from
-  the config (`Config::walk_keys`, `Config::shop_prev_tab_key`). An action that should move with a
-  stick direction goes in its `@` group, not only on the key's line. Add a test with a remapped
-  layout (see `shop_and_atm_keys_follow_the_layout`).
+- 目录结构：`crates/host`（Windows 底层封装，`no_std`）、`crates/controls`（控制逻辑）、
+  `crates/runtime`（DLL）、`installer/`、`tools/`、`config/truekeys.ini`（默认绑定；
+  文件头部说明格式）。保持此结构，不要移动或复制 crate。
+- 测试：
+  `cargo test --target x86_64-unknown-linux-gnu -p truekeys-host -p truekeys-controls -p truekeys-runtime`，
+  在 `installer/` 中运行 `cargo test --target x86_64-unknown-linux-gnu`，
+  `python3 -m unittest discover -s patcher`。
+- 提交对 `config/truekeys.ini` 的修改后，运行 `tools/previous_defaults.py` 并提交
+  `config/previous/`。
+- 游戏地址仅适用于受支持的版本（见 README）。检查任何新的挂钩目标的首字节，方式与现有挂钩一致。
+- 绝不提交游戏文件、提取的资源或反编译代码。
+- **键盘布局。** 按键按虚拟键码读取，跟随键帽上印的字符，因此 AZERTY 上 WASD 是 ZQSD。
+  不要在代码中为玩家按下的键硬编码（`b'W'`、表示 Q 的 `0x51` 等）。所有此类按键都来自
+  `truekeys.ini`。如果某个功能跟随另一个功能的按键（地图平移、ATM 金额键和行走），请从
+  配置解析该按键（`Config::walk_keys`、`Config::shop_prev_tab_key`）。应随摇杆方向移动的动作要放进它的 `@` 组，
+  而不只是写在按键所在行。添加一个使用重映射布局的测试（参见
+  `shop_and_atm_keys_follow_the_layout`）。
 
-## Reporting
+## 汇报
 
-You can't verify a controls change without someone playing the game. Say what you changed, what the
-tests covered and what still needs an in-game check. Don't call a key fixed until a person has
-confirmed it in game. One working try isn't enough for taps and holds.
+没有人在游戏中实际游玩，就无法验证控制改动。请说明你改了什么、测试覆盖了什么、
+还有哪些需要在游戏中验证。在有人于游戏中确认之前，不要把某个按键称为已修复。一次成功
+对于轻按和长按并不够。

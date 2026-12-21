@@ -80,13 +80,13 @@ pub static BLOCKS: [&[Row]; 3] = [MAIN, NAV, NUMPAD];
 
 /// The mouse's buttons: key name and the short text on its cap.
 pub static MOUSE: &[(&str, &str)] = &[
-    ("Mouse1", "Left"),
-    ("Mouse2", "Right"),
-    ("Mouse3", "Middle"),
-    ("Mouse4", "Mouse 4"),
-    ("Mouse5", "Mouse 5"),
-    ("WheelUp", "Wheel up"),
-    ("WheelDown", "Wheel down"),
+    ("Mouse1", "左键"),
+    ("Mouse2", "右键"),
+    ("Mouse3", "中键"),
+    ("Mouse4", "鼠标 4"),
+    ("Mouse5", "鼠标 5"),
+    ("WheelUp", "滚轮上"),
+    ("WheelDown", "滚轮下"),
 ];
 
 /// Whether a keycap can carry a binding (the parser has no name for Print Screen, Scroll Lock,

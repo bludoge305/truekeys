@@ -1,3 +1,5 @@
+简体中文 | [English](README.en.md)
+
 <p align="center">
   <img src="docs/img/truekeys-banner.svg" alt="truekeys" width="560">
 </p>
@@ -5,591 +7,400 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/img/banner-dark.gif">
-    <img alt="The keyboard and mouse layout changing with the player's state: on foot, aiming, weapon wheel, car, radio menu, aircraft, parachute, menus" src="docs/img/banner-light.gif" width="100%">
+    <img alt="键盘与鼠标布局随玩家状态变化：步行、瞄准、武器轮盘、汽车、电台菜单、飞机、跳伞、菜单" src="docs/img/banner-light.gif" width="100%">
   </picture>
 </p>
 
 <p align="center">
-  <a href="https://fivenine.github.io/truekeys/"><img src="docs/img/open-map.svg" alt="Open the interactive control map" height="56"></a>
+  <a href="https://fivenine.github.io/truekeys/"><img src="docs/img/open-map.svg" alt="打开交互式按键图" height="56"></a>
 </p>
 
-Native keyboard & mouse controls for one console build of a game that PC hosts can run.
+为 PC 宿主可运行的某一主机版游戏提供原生键盘与鼠标操控。
 
-## Install
+## 安装
 
-1. Download from [Releases](https://github.com/FiveNine/truekeys/releases):
-   - **Windows:** `truekeys-<version>-windows.zip`. **Extract all of it** to a folder (right-click →
-     *Extract All…*): `truekeys.exe` needs `truekeys.dll` next to it, and running it from inside the
-     zip doesn't bring that along.
-   - **Linux:** `truekeys` (one file; make it executable first: right-click → Properties →
-     *Allow executing*, or `chmod +x truekeys`).
-2. Run `truekeys`. On the **Install** tab press **Browse…** and pick the game folder (the one with the
-   game's `.exe`). It checks that the game is the [supported build](#supported-build).
-3. Press **Install**.
-4. Start the game with your host the way you always do. truekeys is on for the whole session; to play
-   without it, uninstall it (or start the game without it).
+1. 从 [Releases](https://github.com/FiveNine/truekeys/releases) 下载：
+   - **Windows：** `truekeys-<version>-windows.zip`。**请完整解压**到一个文件夹（右键 →
+     *全部解压…*）：`truekeys.exe` 需要同目录下的 `truekeys.dll`，直接从 zip 内运行不会带上它。
+   - **Linux：** `truekeys`（单文件；先赋予可执行权限：右键 → 属性 →
+     *允许执行*，或运行 `chmod +x truekeys`）。
+2. 运行 `truekeys`。在**安装**标签页点击**浏览…**并选择游戏文件夹（包含游戏 `.exe` 的文件夹）。它会检查游戏是否为[受支持的版本](#supported-build)。
+3. 点击**安装**。
+4. 像往常一样通过你的宿主启动游戏。truekeys 在整个游戏会话中生效；若不想使用，请卸载它（或不带它启动游戏）。
 
-To update, run a newer `truekeys` and press **Update**: your `truekeys.ini` gets the new default
-bindings and keeps every line you changed, added or removed (the old file stays as
-`truekeys.ini.before-<n>`). **Uninstall** puts the game's files back as they were and removes
-every file truekeys made: the icon library, `truekeys.ini` and its backups, and the logs. Copy
-`truekeys.ini` somewhere else first if you want to keep your bindings.
+更新时，运行新版 `truekeys` 并点击**更新**：你的 `truekeys.ini` 会获得新的默认绑定，同时保留你修改、添加或删除的每一行（旧文件会保留为 `truekeys.ini.before-<n>`）。**卸载**会还原游戏文件，并移除 truekeys 创建的所有文件：图标库、`truekeys.ini` 及其备份，以及日志。若要保留自己的绑定，请先复制一份 `truekeys.ini`。
 
-What it does in the game folder:
+它在游戏文件夹中会做这些事：
 
-- `amd_fidelityfx_loader_xbox.dll`: the game's FidelityFX loader is kept as
-  `amd_fidelityfx_loader_xbox_original.dll` and truekeys takes its place. Hosts load the DLLs a
-  game ships beside its exe, so truekeys starts with the game; every call to the loader goes on to
-  the original, so the game's upscaler works as before.
-- `input_icons_truekeys.gfx`: the keycap icons for button prompts.
-- `truekeys.ini`: your bindings (new, or upgraded as above).
+- `amd_fidelityfx_loader_xbox.dll`：游戏自带的 FidelityFX 加载器会保留为 `amd_fidelityfx_loader_xbox_original.dll`，由 truekeys 顶替其位置。宿主会加载游戏 exe 旁的 DLL，因此 truekeys 会随游戏启动；所有对加载器的调用都会转交给原文件，游戏的超分功能照常工作。
+- `input_icons_truekeys.gfx`：用于按键提示的键帽图标。
+- `truekeys.ini`：你的绑定（新建，或按上述方式升级）。
 
-Without a window: `truekeys --install <game folder>` (also `--uninstall`, `--status`).
+无窗口模式：`truekeys --install <游戏文件夹>`（另支持 `--uninstall`、`--status`）。
 
-### Changing your keys
+### 修改按键
 
-The **Bindings** tab of the same app edits `truekeys.ini` for you. Pick a player state on the left
-(on foot, a vehicle, the menus); each key on the keyboard and mouse shows what it does there. Click
-a key to see all of it in the panel below, press **Change key** and then the new key, or drag one
-key onto another to swap them. **Save** writes the file (it backs up the old one first). While the
-game runs, saved changes go live within a second; changes to `[native]` keys wait until the game
-has closed and are written then, since changing those mid-game can crash it.
+同一应用的**按键绑定**标签页可编辑 `truekeys.ini`。在左侧选择玩家状态（步行、各类载具、菜单）；键盘和鼠标上的每个按键都会显示它在该状态下的功能。点击某个按键可在下方查看其全部功能，点击**更改按键**后按下新键，或将一个按键拖到另一个按键上交换。**保存**会写入文件（写入前先备份旧文件）。游戏运行时，保存的改动会在一秒内生效；`[native]` 中的按键改动会等到游戏关闭后再写入，因为游戏中修改可能导致崩溃。
 
-**Presets** are sets of bindings to switch between: the Preset menu on the Bindings tab, or a
-global hotkey such as `Alt+F2`, also while you play. Switching puts that preset in the game's
-`truekeys.ini`; Save also updates the preset in use. The **Settings** tab manages your presets
-and has backups, mouse and timing options, and the switch for the run log. The app keeps its own
-files (settings, presets, backups) in a `truekeys-data` folder beside the program and nowhere else:
-move or copy the two together. On Linux, the global hotkeys need X11 or XWayland (games under Wine
-use XWayland).
+**预设**是用于切换的绑定方案集合：可通过“按键绑定”标签页的预设菜单切换，也可使用全局热键（如 `Alt+F2`），游玩时同样有效。切换预设会把该预设写入游戏的 `truekeys.ini`；保存时也会同时更新当前使用的预设。**设置**标签页用于管理预设，并提供备份、鼠标与时间选项，以及运行日志开关。应用自己的文件（设置、预设、备份）只保存在程序旁的 `truekeys-data` 文件夹中：移动或复制时请将两者一起带走。Linux 上全局热键需要 X11 或 XWayland（Wine 下的游戏使用 XWayland）。
 
 ### PengVIn
 
-[PengVIn](https://github.com/lobomfz/PengVIn) runs the game on Linux without Wine. The Linux
-installer sets truekeys up for it when you tick **I use PengVIn** (without a window:
-`--install <game folder> --pengvin`). It is off unless you pick it, and an update keeps your choice;
-untick it (`--no-pengvin`) to take it out again. That adds two things, and **Uninstall** takes both
-back:
+[PengVIn](https://github.com/lobomfz/PengVIn) 可在 Linux 上不依赖 Wine 运行游戏。勾选**我使用 PengVIn** 后，Linux 安装器会为它配置 truekeys（无窗口模式：`--install <游戏文件夹> --pengvin`）。默认不启用，更新时会保留你的选择；取消勾选（`--no-pengvin`）即可移除。它会添加两项内容，**卸载**会同时撤销这两项：
 
-- `vcruntime140_1.dll` in the game folder: a second copy of truekeys, with the game's own file kept
-  as `vcruntime140_1_original.dll`. PengVIn serves the FidelityFX loader itself while its FSR 4 is
-  on and never loads the file; this one it always loads. On other hosts it only passes calls on.
-- `keyboard_mouse = false` under `[input]` and `key_prompts = false` under `[dev.rico]` in
-  `~/.config/PengVIn/config.toml`. PengVIn's own keyboard and mouse mode changes the same places in
-  the game's code, so only one of the two can be on. If it is on, truekeys stays off and says so in
-  `truekeys.log` (written in that case even with logging off). With another settings file
-  (`--config`) or a profile that switches it on, set the two lines there yourself.
+- 游戏文件夹中的 `vcruntime140_1.dll`：truekeys 的第二份副本，游戏原文件保留为 `vcruntime140_1_original.dll`。PengVIn 在开启 FSR 4 时会自行提供 FidelityFX 加载器，从不加载该文件；但这个文件它总会加载。在其他宿主上，它只转发调用。
+- 在 `~/.config/PengVIn/config.toml` 中设置 `[input]` 下的 `keyboard_mouse = false` 和 `[dev.rico]` 下的 `key_prompts = false`。PengVIn 自带的键鼠模式会修改游戏代码中的相同位置，因此两者只能开启一个。若它处于开启状态，truekeys 会保持关闭并在 `truekeys.log` 中说明（此时即使关闭日志也会写入该文件）。若使用其他设置文件（`--config`）或会开启该模式的配置档，请自行在这两处设置。
 
-PengVIn sends no window messages, so truekeys reads the mouse from the display server (Wayland, or
-X11). PengVIn keeps the pointer hidden and locked to the window, so menus and the map show no
-arrow: the item under truekeys' own pointer lights up as you move. PengVIn's keys for letting go of
-the mouse, F2 and the key left of 1, still work.
+PengVIn 不发送窗口消息，因此 truekeys 从显示服务器（Wayland 或 X11）读取鼠标。PengVIn 会隐藏指针并将其锁定到窗口，因此菜单和地图中不显示箭头：移动时，truekeys 自己指针下的项目会高亮。PengVIn 用于释放鼠标的按键（F2 和 1 左边的键）仍然有效。
 
 ### VODKA
 
-[VODKA](https://github.com/skuza-oss/vodka) has a keyboard and mouse mode of its own (a pretend
-controller from your keys, mouse look, its own key prompts). It changes the same places in the game
-as truekeys, so the two fight. Tick **I use VODKA** in the installer (without a window:
-`--install <game folder> --vodka`) to switch VODKA's mode off. It is off unless you pick it, and
-an update keeps your choice; untick it (`--no-vodka`) to take it out again. That does two things,
-and **Uninstall** takes both back:
+[VODKA](https://github.com/skuza-oss/vodka) 自带键鼠模式（把按键模拟成手柄、鼠标视角、自己的按键提示）。它会修改与 truekeys 相同的游戏位置，因此两者会冲突。在安装器中勾选**我使用 VODKA**（无窗口模式：`--install <游戏文件夹> --vodka`）可关闭 VODKA 的模式。默认不启用，更新时会保留你的选择；取消勾选（`--no-vodka`）即可移除。它会做两件事，**卸载**会同时撤销：
 
-- `Enabled = 0` in `bindings.ini` in the game folder, which is where VODKA keeps its bindings. Only
-  that one line changes, with a comment holding the line that was there.
-- `vodka = on` in `truekeys.ini`. With it, truekeys checks the bindings file VODKA really uses each
-  time the game starts (VODKA's launcher passes it to the game). If you picked another bindings file
-  in VODKA's launcher, or switched VODKA's mode back on in its menu, truekeys switches it off there
-  and shows a note in the game asking you to restart once.
+- 将游戏文件夹 `bindings.ini`（VODKA 保存绑定的位置）中的 `Enabled = 0` 置零。只会改动这一行，并用注释保留原来的行。
+- 在 `truekeys.ini` 中设置 `vodka = on`。这样 truekeys 会在每次游戏启动时检查 VODKA 实际使用的绑定文件（VODKA 启动器会把路径传给游戏）。如果你在 VODKA 启动器中选了其他绑定文件，或在它的菜单里重新开启了该模式，truekeys 会在那里将其关闭，并在游戏中显示一条提示，请你重启一次。
 
-Your keys stay in `truekeys.ini`. Don't point VODKA's bindings file setting at `truekeys.ini`: the
-two files look alike but mean different things, and VODKA stops with an error such as
-`bindings.ini line 95: invalid key: Unsupported key binding: PING`.
+你的按键仍保存在 `truekeys.ini` 中。不要把 VODKA 的绑定文件设置指向 `truekeys.ini`：两个文件看起来相似但含义不同，VODKA 会报错停止，例如 `bindings.ini line 95: invalid key: Unsupported key binding: PING`。
 
-Without the option, `truekeys-run<N>.log` says when VODKA's mode is on.
+未启用该选项时，`truekeys-run<N>.log` 会记录 VODKA 模式是否开启。
 
-### Antivirus warnings
+### 杀毒软件警告
 
-The installer isn't code-signed yet, and a plug-in that stands in for a game DLL, patches the game's
-code and reads the keyboard looks a lot like malware to automatic scanners, so a few engines may
-flag it (generic names such as `W32.Malware.…` or `Wacatac…!ml`). On Windows the plug-in ships as
-its own file (`truekeys.dll`, the one the installer puts in the game folder) rather than hidden
-inside the installer, so each can be checked on its own. Each release lists every file's SHA-256 so
-you can check yours on [VirusTotal](https://www.virustotal.com). Everything is built from the source
-in this repository ([Build](#build)); you can build it yourself.
+安装器尚未进行代码签名，而一个顶替游戏 DLL、修改游戏代码并读取键盘的插件在自动扫描器看来很像恶意软件，因此部分引擎可能会误报（常见名称如 `W32.Malware.…` 或 `Wacatac…!ml`）。在 Windows 上，插件以独立文件发布（`truekeys.dll`，即安装器放入游戏文件夹的文件），而不是隐藏在安装器内部，因此可以分别检查。每个版本都会列出所有文件的 SHA-256，方便你在 [VirusTotal](https://www.virustotal.com) 上核验。所有内容均由本仓库源码构建（见[构建](#build)），你也可以自行编译。
 
-Some scan bots also run public YARA rules. Rules that match truekeys and why: `ProgramLanguage_Rust`
-and `TTP_lang_rust` (it's written in Rust), `DontDoThatNoReally` (credit-card-number patterns that
-match the digit table every Rust program uses to print numbers), `WaterBug_ComRat` (a count of one
-common x64 instruction pattern, met by the installer's GUI library).
+部分扫描机器人还会运行公开的 YARA 规则。会命中 truekeys 的规则及原因：`ProgramLanguage_Rust` 和 `TTP_lang_rust`（它用 Rust 编写）、`DontDoThatNoReally`（信用卡号模式会匹配所有 Rust 程序打印数字时使用的数字表）、`WaterBug_ComRat`（统计某种常见 x64 指令模式，安装器的 GUI 库会命中）。
 
-## What it is
+## 这是什么
 
-Each key sends the game's **own control actions** for the player's current state (on foot, in
-each kind of vehicle, in menus) instead of pretending to be a controller. The mouse turns the
-camera inside the game's own camera update and works the menus, the map, the weapon wheel and the
-lockpick minigames, and button prompts show keycaps instead of controller buttons.
+每个按键都会发送游戏**自身的控制动作**（针对玩家当前状态：步行、各类载具、菜单），而不是伪装成手柄。鼠标在游戏自身的镜头更新中转动视角，并可操作菜单、地图、武器轮盘和撬锁小游戏；按键提示显示键帽而不是手柄按键。
 
-Nothing from the game is included, and the game's exe isn't changed: the installer puts truekeys
-next to **your own copy** of the game (`game.exe`, the supported build below), and your host runs
-the game as it always has.
+本项目不包含任何游戏内容，也不会修改游戏 exe：安装器只是把 truekeys 放到**你自己的游戏副本**旁（`game.exe`，见下方受支持的版本），宿主仍像往常一样运行游戏。
 
-## Supported build
+<a id="supported-build"></a>
+## 受支持的版本
 
-| File | SHA-256 |
+| 文件 | SHA-256 |
 |---|---|
 | `game.exe` | `e95020b2fa4a721db3df59fdecf75621730ac559d8835252f6c3b658d5a08993` |
 
-The runtime uses fixed code addresses of this build. The installer refuses any other.
+运行时使用此版本的固定代码地址。安装器会拒绝其他版本。
 
-## What you need
+## 你需要什么
 
-- Your own copy of the supported `game.exe`.
-- A host that runs it on PC, loads the DLLs the game ships beside its exe (larp, larp-amd and
-  whiplash do) and delivers raw mouse input (`WM_INPUT`) to the game's window; or
-  [PengVIn](#pengvin).
+- 你自己的一份受支持版本的 `game.exe`。
+- 一个能在 PC 上运行它的宿主，需加载游戏 exe 旁的 DLL（larp、larp-amd 和 whiplash 均可）并向游戏窗口传递原始鼠标输入（`WM_INPUT`）；或者使用 [PengVIn](#pengvin)。
 
-Nothing about the host needs changing. truekeys ignores the controller input the host makes from
-your keyboard and mouse, so keys only do what `truekeys.ini` says. A controller still works: use
-it and it has the game until you touch the keyboard or mouse again (`host_pad = auto` in
-`truekeys.ini`, see [Using it](#using-it)).
+宿主无需任何改动。truekeys 会忽略宿主根据键鼠生成的手柄输入，因此按键只按 `truekeys.ini` 的设置生效。真实手柄仍可使用：一旦使用它，就由它控制游戏，直到你再次碰键盘或鼠标（`truekeys.ini` 中的 `host_pad = auto`，见[使用方法](#using-it)）。
 
-## Build
+<a id="build"></a>
+## 构建
 
-Requirements: [rustup](https://rustup.rs) (the toolchain and Windows target in
-`rust-toolchain.toml` install themselves), Python 3 with Pillow, and for the Windows installer
-from Linux [cargo-xwin](https://github.com/rust-cross/cargo-xwin).
+依赖：[rustup](https://rustup.rs)（`rust-toolchain.toml` 中的工具链和 Windows 目标会自动安装）、带 Pillow 的 Python 3；从 Linux 构建 Windows 安装器还需要 [cargo-xwin](https://github.com/rust-cross/cargo-xwin)。
 
 ```sh
-cargo build --release -p truekeys-runtime --features standin --target-dir target/standin   # the DLL the installer puts in
-cargo build --release -p truekeys-runtime --features pengvin --target-dir target/pengvin   # the one for PengVIn (Linux installer)
+cargo build --release -p truekeys-runtime --features standin --target-dir target/standin   # 安装器放入的 DLL
+cargo build --release -p truekeys-runtime --features pengvin --target-dir target/pengvin   # 供 PengVIn 使用（Linux 安装器）
 python3 tools/build_icon_library.py                                                        # out/input_icons_truekeys.gfx
 cd installer
-cargo build --release --target x86_64-unknown-linux-gnu                                    # the Linux installer
-cargo xwin build --release --target x86_64-pc-windows-msvc                                 # the Windows installer
+cargo build --release --target x86_64-unknown-linux-gnu                                    # Linux 安装器
+cargo xwin build --release --target x86_64-pc-windows-msvc                                 # Windows 安装器
 cd ..
-python3 tools/package_release.py                                                           # out/release: the Windows zip, the Linux installer, SHA-256s
+python3 tools/package_release.py                                                           # out/release：Windows zip、Linux 安装器、SHA-256
 ```
 
-The installers carry the icon library and the ini, and the Linux one the DLL too (the Windows one
-reads `truekeys.dll` from beside itself and checks its SHA-256), so build those first. Tests:
-`cargo test --target x86_64-unknown-linux-gnu -p truekeys-host -p truekeys-controls -p truekeys-runtime`, in
-`installer/` `cargo test --target x86_64-unknown-linux-gnu`, and
-`python3 -m unittest discover -s patcher` (use your host triple). After a change to
-`config/truekeys.ini` is committed, run `tools/previous_defaults.py` so updates recognise the old default.
+安装器会打包图标库和 ini，Linux 安装器还会内嵌 DLL（Windows 安装器从旁边的 `truekeys.dll` 读取并校验 SHA-256），因此请先构建这些内容。测试：
+`cargo test --target x86_64-unknown-linux-gnu -p truekeys-host -p truekeys-controls -p truekeys-runtime`，
+在 `installer/` 中运行 `cargo test --target x86_64-unknown-linux-gnu`，以及 `python3 -m unittest discover -s patcher`（请换成你的宿主平台三元组）。提交对 `config/truekeys.ini` 的修改后，运行 `tools/previous_defaults.py`，让更新功能识别旧的默认配置。
 
 <details>
-<summary><b>The older way: a patched copy of the exe</b></summary>
+<summary><b>旧方式：给 exe 打补丁的副本</b></summary>
 
 &nbsp;
 
-`patcher/truekeys_patch.py /path/to/game.exe` (after `cargo build --release`) links the runtime
-into a copy, `game_truekeys.exe`, next to the original, with the icon library and `truekeys.ini`.
-The copy's hash differs from the original's, so hosts that know builds by hash need to be told
-it's a patched copy (for larp-amd: `patches/`). The installer needs none of that; it also removes
-these copies on Uninstall.
+`patcher/truekeys_patch.py /path/to/game.exe`（先运行 `cargo build --release`）会把运行时链接进原文件旁的副本 `game_truekeys.exe`，并附带图标库和 `truekeys.ini`。该副本的哈希与原版不同，因此按哈希识别版本的宿主需要知道它是打过补丁的副本（larp-amd 见 `patches/`）。安装器无需这些操作，卸载时也会清理这些副本。
 
 </details>
 
-## Using it
+<a id="using-it"></a>
+## 使用方法
 
-- **Bindings:** `truekeys.ini` next to the game. Saved changes apply within a second while the
-  game runs, except `[native]` lines: change those with the game closed. The file documents its own
-  format: besides plain actions a key can carry `tap:` / `tap(from-to):` (timed taps), `toggle:`
-  (on until pressed again), `key:` (acts as another key), `layer:` (a section in front while it is
-  held or toggled), `level:` (steps the trigger pressure) and `weapon:` (weapon slots).
-- **Logs** next to the game, only with `log = on` in `[options]` (off by default; the app's
-  Settings tab has the switch): `truekeys.log` (start-up, icon library, prompt keycaps, one file
-  replaced each run), `truekeys-run<N>.log` (bindings read, states, key presses; the newest 10 are
-  kept) and `truekeys-bindings-dump.tsv` (the game's own binding table). With logging off,
-  `truekeys.log` only appears when truekeys can't start at all, saying why.
-  `truekeys-status.txt` is always there: one small file saying whether truekeys read
-  `truekeys.ini` with problems, replaced each time (the app checks it after a save).
-- **Controller** (`host_pad = auto`, the default): press a button on a controller, or push a
-  trigger or stick far, and the controller has the game: its buttons do what they do without
-  truekeys, the camera behaves as the game has it, and new prompts show its buttons (a PlayStation
-  controller's, when Windows shows one connected: with an Xbox pad plugged in as well, or the
-  controller hidden behind a remapper, the pictures can be the other kind's). Any key, mouse
-  button or wheel notch, or moving the mouse, gives the game back to the keyboard and mouse. The
-  press that changes the device may not count yet, and it is one device at a time: a key and a
-  controller button don't work together. Nothing is unhooked for this: the native keys' binding
-  lists get their controller sources back in place, and the keys again afterwards.
-  `host_pad = ignore` never lets a controller through; `keep` always lets the host's pad through
-  (for hosts with a native keyboard mode), but leaves the native keys' actions off its buttons.
-- **Mouse** (`[mouse]`): `camera = native` (the default) puts the mouse straight into the cameras'
-  own look input, 1:1 with no stick and no lag; `direct`, `look` and `off` are the other ways.
-  `sensitivity`, with `aim_sensitivity` (right mouse held) and `vehicle_sensitivity` on top,
-  `vertical_sensitivity` and `invert_y`; scopes turn slower by their field of view (`zoom_scale`).
-  In vehicles the camera stays where the mouse leaves it (`vehicle_auto_center = off`); `on` is the
-  game's own swing back behind the vehicle, `auto` swings back 1.5 s after the mouse last moved.
-  While the weapon wheel is held (Tab) the mouse points at a slot (`wheel_sensitivity`).
-- **Weapon slots:** 1-6 pick a weapon class (1 unarmed, 2 melee, 3 sidearms, 4 binoculars /
-  flashlight / fishing rod, 5 long guns, 6 other firearms / throwables); pressing it again goes to
-  that class's next item. The wheel goes through the weapons, gadgets left out; through a scope or
-  binoculars it zooms instead.
-- **Trigger pressure:** some things read how far a controller's trigger is pulled (gym reps, the
-  safe drill, revving). **Tap Alt** to open the pressure meter, move the mouse up / down to set
-  0-100%, and tap Alt again to close it; or hold Alt to adjust only while held. The level stays
-  where you leave it. For gym reps: hold both mouse buttons to lift, tap Alt, move the mouse slowly
-  down to lower the weight, then back up for the next rep without letting go of the buttons. At the
-  safe drill, which wants a different pressure on each trigger, the meter opens by itself and splits in two:
-  hold both mouse buttons, move the mouse up / down for the left gauge and sideways for the right
-  one, as the pictures in the gauges show.
-  (Anywhere else, moving the mouse sideways with both buttons held splits it too.) The key,
-  the mouse travel and the affected actions are `pressure_key`, `pressure_counts` and
-  `pressure_actions`; `pressure_note = off` hides the reminder shown on loading in.
-- **Vehicles:** W accelerates at the trigger pressure, 100% unless changed: if a car crawls or
-  won't move, raise the meter. For a rev prompt, set the level the engine should hold, then hold W. Q
-  opens and closes the vehicle / radio menu, which the mouse works. Motorbike and bicycle lean still
-  use the pad's left stick (`Num8` / `Num5`): the game leans only from the stick, a known gap.
-- **Minigames:** while a lockpick minigame is open (slim jim, hotwire) the mouse is the right
-  stick and W A S D the left one; a `[minigame]` section goes in front for other keys. The snap gun
-  has one stick, on the mouse: move it to find the direction the lock wants, left click pulls the
-  trigger. Guiding the camera cable at the safe: W / S push and pull, the mouse sideways bends it
-  (`wheel_sensitivity`).
-- **Menus with the mouse:** the item under the mouse gets the focus, a click picks it (only over
-  an item), and the wheel moves up and down. On the map, a click sets a waypoint, a drag moves the
-  map, the middle button adds a marker and the side buttons switch tabs. The cursor stays in the
-  game's window while the game is in front; Alt+Tab lets it go (`confine_cursor`).
-- **Settings with the mouse:** click `<` or `>` on a row to change its value (hold to repeat),
-  drag along a 1-10 bar to set it, and drag the scrollbar right of the list to scroll. These send
-  the native Left / Right keys, so they work wherever the arrow keys do.
-- **F11 / F8** (for finding things out): F11 writes `truekeys-dump-<n>.txt` (the game's controls by
-  input context, the camera, the inventory), the menus' focus trees (`truekeys-menu-tree-<n>.txt`)
-  and an `INPUT_` name scan (`truekeys-names-<n>.txt`); F8 starts and stops an input recording,
-  `truekeys-timeline-<n>.txt`. Notes behind these: [docs/research](docs/research/native-input-notes.md).
-- **Fishing:** Scroll down (toward you) to reel in and up to pay out. Each notch turns the
-  reel input by 30° while luring and 90° after a successful hook. Left Alt can temporarily
-  select the faster rate. Both reel prompts show the scroll-wheel icon. While a fish is on the
-  line, A / D steer it (the "Control" prompt).
+- **绑定：** 游戏旁的 `truekeys.ini`。游戏运行时，保存的改动能在一秒内生效，但 `[native]` 行除外：这些请在游戏关闭时修改。文件头部自带格式说明：除了普通动作，一个按键还可以携带 `tap:` / `tap(from-to):`（定时轻按）、`toggle:`（再次按下前保持开启）、`key:`（等同于另一个按键）、`layer:`（按住或切换期间优先使用某个分区）、`level:`（步进扳机压力）和 `weapon:`（武器槽位）。
+- **日志**位于游戏旁，仅在 `[options]` 中设置 `log = on` 时生成（默认关闭；应用的“设置”标签页有开关）：`truekeys.log`（启动信息、图标库、提示键帽，每次运行覆盖）、`truekeys-run<N>.log`（绑定的读取、状态、按键，保留最新 10 个）以及 `truekeys-bindings-dump.tsv`（游戏自身的绑定表）。关闭日志时，仅在 truekeys 完全无法启动时生成 `truekeys.log` 并说明原因。`truekeys-status.txt` 始终存在：一个说明 truekeys 读取 `truekeys.ini` 是否有问题的小文件，每次都会覆盖（应用在保存后检查它）。
+- **手柄**（`host_pad = auto`，默认）：按下手柄按键，或将扳机、摇杆推得足够远，就由手柄控制游戏：其按键按无 truekeys 时的方式生效，镜头行为与原版一致，新提示显示手柄按键（如果 Windows 显示连接的是 PlayStation 手柄，则显示其按键；如果同时插着 Xbox 手柄，或手柄被重映射工具隐藏，显示的图片可能是另一种）。任意按键、鼠标键、滚轮刻度或移动鼠标，都会把游戏交还给键鼠。触发切换的那次按下可能还不算数，且同一时间只认一种设备：键盘按键和手柄按键不能同时配合使用。此过程不会永久解除任何挂钩：原生按键的绑定列表会临时取回手柄来源，之后再恢复。`host_pad = ignore` 永不放行手柄；`keep` 始终放行宿主手柄（适用于带原生键盘模式的宿主），但原生按键的动作不会放到手柄按键上。
+- **鼠标**（`[mouse]`）：`camera = native`（默认）将鼠标直接写入镜头自身的视角输入，1:1、无摇杆、无延迟；`direct`、`look` 和 `off` 是其他模式。`sensitivity` 为总灵敏度，`aim_sensitivity`（按住右键）和 `vehicle_sensitivity` 在其上叠加，另有 `vertical_sensitivity` 和 `invert_y`；瞄准镜会按视野范围降低速度（`zoom_scale`）。载具中镜头会停在鼠标留下的位置（`vehicle_auto_center = off`）；`on` 为游戏原版的自动摆回车后，`auto` 为鼠标停止移动 1.5 秒后摆回。按住武器轮盘（Tab）时，鼠标指向槽位（`wheel_sensitivity`）。
+- **武器槽位：** 1-6 选择武器类别（1 空手，2 近战，3 副武器，4 望远镜/手电筒/鱼竿，5 长枪，6 其他枪械/投掷物）；再次按下同一槽位会切换到该类别的下一件物品。滚轮会轮换武器并跳过小工具；开镜或使用望远镜时则改为缩放。
+- **扳机压力：** 部分操作会读取手柄扳机的按压力度（健身房举重、保险箱钻孔、轰油门）。**轻按 Alt** 打开压力表，上下移动鼠标设置 0-100%，再按一次 Alt 关闭；也可以按住 Alt，仅在按住期间调节。档位会停留在你离开时的位置。健身房举重：同时按住两个鼠标键举起，轻按 Alt，缓慢下移鼠标放下重量，再上移进行下一次，期间不要松开鼠标键。保险箱钻孔需要左右扳机不同压力，压力表会自动打开并分成两半：按住两个鼠标键，上下移动鼠标控制左表，左右移动控制右表，具体见仪表内的图示。（在其他地方，压力表打开时按住两个鼠标键并左右移动也会分成两半。）相关选项为 `pressure_key`、`pressure_counts` 和 `pressure_actions`；`pressure_note = off` 可隐藏进入世界时的提示。
+- **载具：** W 按扳机压力档位加速，默认 100%：如果汽车起步缓慢或不动，请调高压力表。遇到轰油门提示时，先把档位设到引擎应保持的力度，再按住 W。Q 打开和关闭载具/电台菜单，可用鼠标操作。摩托车和自行车的倾斜仍使用手柄左摇杆（`Num8` / `Num5`）：游戏只接受摇杆倾斜，这是已知缺口。
+- **小游戏：** 撬锁小游戏打开时（撬锁片、短接点火），鼠标对应右摇杆，W A S D 对应左摇杆；其他按键可用 `[minigame]` 分区优先覆盖。开锁枪只有一个摇杆，由鼠标控制：移动鼠标寻找锁需要的方向，左键扣动扳机。引导保险箱的摄像头线缆：W / S 推拉，鼠标左右弯曲（`wheel_sensitivity`）。
+- **用鼠标操作菜单：** 鼠标下的项目获得焦点，点击即可选择（仅在项目上生效），滚轮上下移动。在地图上，单击设置路径点，拖动移动地图，中键添加标记，侧键切换标签页。游戏在前台时，光标保持在游戏窗口内；Alt+Tab 可释放（`confine_cursor`）。
+- **用鼠标操作设置：** 点击某行的 `<` 或 `>` 改变数值（按住可连续变化），在 1-10 的条上拖动设置，拖动列表右侧的滚动条滚动。它们发送原生的左/右方向键，因此凡方向键可用的地方都有效。
+- **F11 / F8**（用于排查问题）：F11 写入 `truekeys-dump-<n>.txt`（按输入上下文分类的游戏控制项、镜头、物品栏）、菜单焦点树（`truekeys-menu-tree-<n>.txt`）以及 `INPUT_` 名称扫描（`truekeys-names-<n>.txt`）；F8 开始/停止输入录制 `truekeys-timeline-<n>.txt`。说明见 [docs/research](docs/research/native-input-notes.md)。
+- **钓鱼：** 向下滚动收线，向上放线。每次滚动在诱鱼时将收线输入转动 30°，成功上钩后转动 90°。按住左 Alt 可临时选择更快的速度。两种收线提示都显示滚轮图标。鱼上钩后，用 A / D 控制鱼（“Control”提示）。
 
-### Default controls
+### 默认操作
 
-Every layout is also on the [interactive control map](https://fivenine.github.io/truekeys/). Click a state to open its layout:
+所有布局也在[交互式按键图](https://fivenine.github.io/truekeys/)上。点击状态即可查看布局：
 
 <details>
-<summary><b>On foot</b></summary>
+<summary><b>步行</b></summary>
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/foot-dark.png">
-  <img alt="On foot: keyboard and mouse bindings" src="docs/img/foot-light.png" width="100%">
+  <img alt="步行：键盘与鼠标绑定" src="docs/img/foot-light.png" width="100%">
 </picture>
 </p>
 </details>
 
 <details>
-<summary><b>Aiming (right mouse held)</b></summary>
+<summary><b>瞄准（按住右键）</b></summary>
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/aim-dark.png">
-  <img alt="Aiming (right mouse held): keyboard and mouse bindings" src="docs/img/aim-light.png" width="100%">
+  <img alt="瞄准（按住右键）：键盘与鼠标绑定" src="docs/img/aim-light.png" width="100%">
 </picture>
 </p>
 </details>
 
 <details>
-<summary><b>Weapon wheel (Tab held)</b></summary>
+<summary><b>武器轮盘（按住 Tab）</b></summary>
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/wheel-dark.png">
-  <img alt="Weapon wheel (Tab held): keyboard and mouse bindings" src="docs/img/wheel-light.png" width="100%">
+  <img alt="武器轮盘（按住 Tab）：键盘与鼠标绑定" src="docs/img/wheel-light.png" width="100%">
 </picture>
 </p>
 </details>
 
 <details>
-<summary><b>Car & motorbike</b></summary>
+<summary><b>汽车与摩托车</b></summary>
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/car-dark.png">
-  <img alt="Car & motorbike: keyboard and mouse bindings" src="docs/img/car-light.png" width="100%">
+  <img alt="汽车与摩托车：键盘与鼠标绑定" src="docs/img/car-light.png" width="100%">
 </picture>
 </p>
 </details>
 
 <details>
-<summary><b>Radio menu</b> (Q in a car)</summary>
+<summary><b>电台菜单</b>（车中按 Q）</summary>
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/radio-dark.png">
-  <img alt="Radio menu (Q in a car): keyboard and mouse bindings" src="docs/img/radio-light.png" width="100%">
+  <img alt="电台菜单（车中按 Q）：键盘与鼠标绑定" src="docs/img/radio-light.png" width="100%">
 </picture>
 </p>
 </details>
 
 <details>
-<summary><b>Bicycle</b></summary>
+<summary><b>自行车</b></summary>
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/bicycle-dark.png">
-  <img alt="Bicycle: keyboard and mouse bindings" src="docs/img/bicycle-light.png" width="100%">
+  <img alt="自行车：键盘与鼠标绑定" src="docs/img/bicycle-light.png" width="100%">
 </picture>
 </p>
 </details>
 
 <details>
-<summary><b>Boat</b></summary>
+<summary><b>船只</b></summary>
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/boat-dark.png">
-  <img alt="Boat: keyboard and mouse bindings" src="docs/img/boat-light.png" width="100%">
+  <img alt="船只：键盘与鼠标绑定" src="docs/img/boat-light.png" width="100%">
 </picture>
 </p>
 </details>
 
 <details>
-<summary><b>Helicopter & plane</b></summary>
+<summary><b>直升机与飞机</b></summary>
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/air-dark.png">
-  <img alt="Helicopter & plane: keyboard and mouse bindings" src="docs/img/air-light.png" width="100%">
+  <img alt="直升机与飞机：键盘与鼠标绑定" src="docs/img/air-light.png" width="100%">
 </picture>
 </p>
 </details>
 
 <details>
-<summary><b>Parachute</b></summary>
+<summary><b>跳伞</b></summary>
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/parachute-dark.png">
-  <img alt="Parachute: keyboard and mouse bindings" src="docs/img/parachute-light.png" width="100%">
+  <img alt="跳伞：键盘与鼠标绑定" src="docs/img/parachute-light.png" width="100%">
 </picture>
 </p>
 </details>
 
 <details>
-<summary><b>Lockpicking minigames</b></summary>
+<summary><b>撬锁小游戏</b></summary>
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/lockpick-dark.png">
-  <img alt="Lockpicking minigames: keyboard and mouse bindings" src="docs/img/lockpick-light.png" width="100%">
+  <img alt="撬锁小游戏：键盘与鼠标绑定" src="docs/img/lockpick-light.png" width="100%">
 </picture>
 </p>
 </details>
 
 <details>
-<summary><b>Menus & map</b></summary>
+<summary><b>菜单与地图</b></summary>
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/menu-dark.png">
-  <img alt="Menus & map: keyboard and mouse bindings" src="docs/img/menu-light.png" width="100%">
+  <img alt="菜单与地图：键盘与鼠标绑定" src="docs/img/menu-light.png" width="100%">
 </picture>
 </p>
 </details>
 
-## Troubleshooting
+## 故障排查
 
-Click a problem to open it. When asking for help, switch the log on first (Settings tab, or
-`log = on` in `truekeys.ini`), play until it happens, then include `truekeys.log`, the newest
-`truekeys-run<N>.log` and your host's log from the start of the run.
+点击问题展开。求助前请先开启日志（“设置”标签页，或 `truekeys.ini` 中 `log = on`），复现问题后附上 `truekeys.log`、最新的 `truekeys-run<N>.log` 以及宿主从本次运行开始的日志。
 
 <details>
-<summary><b>Installed, but nothing changes in the game (no <code>truekeys-status.txt</code> next to it)</b></summary>
+<summary><b>已安装，但游戏里没有任何变化（游戏旁没有 <code>truekeys-status.txt</code>）</b></summary>
 
 &nbsp;
 
-**Cause.** truekeys isn't in place, or the game was started from another folder.
+**原因。** truekeys 未就位，或游戏是从另一个文件夹启动的。
 
-**Fix.** Run the installer on the folder the host starts the game from and check it says
-*installed and up to date*. Verifying or updating the game's files puts the game's own
-`amd_fidelityfx_loader_xbox.dll` back; install again afterwards.
+**解决方法。** 对宿主启动游戏所用的文件夹运行安装器，确认显示*已安装且为最新版本*。验证或更新游戏文件会还原游戏自带的 `amd_fidelityfx_loader_xbox.dll`；之后请重新安装。
 
 </details>
 
 <details>
-<summary><b>I used the older patched exe (<code>game_truekeys.exe</code>) before</b></summary>
+<summary><b>我此前使用过旧的补丁版 exe（<code>game_truekeys.exe</code>）</b></summary>
 
 &nbsp;
 
-Start the game's own exe again, and take out what the older way needed: `LARP_RETAIL_EXE`,
-`LARP_CONTROLS=native` and the larp-amd patch aren't needed any more (keep `LARP_CONTROLS` on
-anything but `pad`). The installer's **Uninstall** removes the old copy; if it finds one, truekeys
-stays off inside it so the two never run at once.
+请重新启动游戏自身的 exe，并移除旧方式所需的内容：`LARP_RETAIL_EXE`、`LARP_CONTROLS=native` 和 larp-amd 补丁都已不需要（`LARP_CONTROLS` 可保留为除 `pad` 外的任意值）。安装器的**卸载**会移除旧副本；若检测到它，truekeys 会在此副本内保持关闭，避免两者同时运行。
 
 </details>
 
 <details>
-<summary><b>Keys do two things at once (a key also presses a controller button)</b></summary>
+<summary><b>按键同时触发两件事（按键也按下了一个手柄按钮）</b></summary>
 
 &nbsp;
 
-**Cause.** `host_pad = keep` in `truekeys.ini`, so the host's own keyboard-to-controller mapping
-counts too.
+**原因。** `truekeys.ini` 中设置了 `host_pad = keep`，宿主自带的键盘到手柄映射也会生效。
 
-**Fix.** Set `host_pad = auto` (the default): the host's pad input is dropped while you use the
-keyboard and mouse, and a controller still works when you pick it up. `host_pad = ignore` drops it
-always.
+**解决方法。** 设置为 `host_pad = auto`（默认）：使用键鼠时丢弃宿主的手柄输入，同时拿起手柄仍可正常使用。`host_pad = ignore` 会始终丢弃手柄输入。
 
 </details>
 
 <details>
-<summary><b>The controller does nothing, or only its sticks work</b></summary>
+<summary><b>手柄无效，或只有摇杆可用</b></summary>
 
 &nbsp;
 
-**Cause.** `host_pad = ignore` or `keep` in `truekeys.ini` (an ini from before `auto`): `ignore`
-drops the controller, and with `keep` the native keys still have its buttons' actions. Or the
-input update hook isn't in (`truekeys-run<N>.log` then has a `DEVICE host_pad = auto needs ...`
-line).
+**原因。** `truekeys.ini` 中设置了 `host_pad = ignore` 或 `keep`（来自 `auto` 出现之前的 ini）：`ignore` 会丢弃手柄，`keep` 则让原生按键保留手柄按键的动作。也可能是输入更新钩子未安装（此时 `truekeys-run<N>.log` 会有 `DEVICE host_pad = auto needs ...` 行）。
 
-**Fix.** Set `host_pad = auto`. The log says `DEVICE controller in use` when a controller takes
-over and `DEVICE keyboard and mouse in use` when the keys do.
+**解决方法。** 设置为 `host_pad = auto`。手柄接管时日志会显示 `DEVICE controller in use`，切回键鼠时显示 `DEVICE keyboard and mouse in use`。
 
 </details>
 
 <details>
-<summary><b>The mouse doesn't turn the camera</b></summary>
+<summary><b>鼠标不能转动镜头</b></summary>
 
 &nbsp;
 
-**Cause.** truekeys reads raw mouse input (`WM_INPUT`) from the game's window, and the host isn't
-delivering it. `truekeys-run<N>.log` then says *no WM_INPUT has reached the mod's window hook*.
+**原因。** truekeys 从游戏窗口读取原始鼠标输入（`WM_INPUT`），但宿主没有传递它。此时 `truekeys-run<N>.log` 会显示 *no WM_INPUT has reached the mod's window hook*。
 
-**Fix.** Use the host's keyboard & mouse mode (larp-amd: the default, or `LARP_CONTROLS=mnk`; not
-`pad`), and click into the game window once so it captures the mouse.
+**解决方法。** 使用宿主的键鼠模式（larp-amd：默认，或 `LARP_CONTROLS=mnk`；不要用 `pad`），并点击一次游戏窗口使其捕获鼠标。
 
 </details>
 
 <details>
-<summary><b>PengVIn: nothing changes in the game, or the mouse does nothing</b></summary>
+<summary><b>PengVIn：游戏没有变化，或鼠标无反应</b></summary>
 
 &nbsp;
 
-**Cause.** Either truekeys isn't set up for PengVIn, PengVIn's own keyboard mode is still on, or
-truekeys found no display connection to read the mouse from.
+**原因。** truekeys 未针对 PengVIn 配置，或 PengVIn 自带的键盘模式仍开启，或 truekeys 找不到用于读取鼠标的显示连接。
 
-**Fix.** Run the installer with **I use PengVIn** ticked. If `truekeys.log` says *PengVIn's
-own keyboard and mouse mode is on*, see [PengVIn](#pengvin) for the two settings. In
-`truekeys-run<N>.log`, *MOUSE listening: …* says where the mouse comes from; *not listening* says
-why it doesn't.
+**解决方法。** 勾选**我使用 PengVIn** 后运行安装器。若 `truekeys.log` 显示 *PengVIn 自带的键鼠模式已开启*，请按 [PengVIn](#pengvin) 设置两项配置。`truekeys-run<N>.log` 中的 `MOUSE listening: …` 会说明鼠标来源，*not listening* 则说明原因。
 
 </details>
 
 <details>
-<summary><b>The car camera swings back behind the car, or the mouse turns too fast or slow</b></summary>
+<summary><b>汽车镜头自动摆回车后，或鼠标转向过快/过慢</b></summary>
 
 &nbsp;
 
-**Cause.** `[mouse]` in `truekeys.ini`: `vehicle_auto_center = on` (the game's own swing back), or
-the sensitivities.
+**原因。** `truekeys.ini` 的 `[mouse]`：`vehicle_auto_center = on`（游戏原版的自动摆回）或灵敏度设置。
 
-**Fix.** `vehicle_auto_center = off` keeps the camera where the mouse leaves it (`auto`: until the
-mouse has been still for 1.5 s). `sensitivity` sets the overall speed; `aim_sensitivity`,
-`vehicle_sensitivity` and `vertical_sensitivity` multiply it. Saved changes apply at once.
+**解决方法。** `vehicle_auto_center = off` 让镜头停在鼠标留下的位置（`auto`：鼠标静止 1.5 秒后摆回）。`sensitivity` 设置总速度；`aim_sensitivity`、`vehicle_sensitivity` 和 `vertical_sensitivity` 为倍率。保存的改动立即生效。
 
 </details>
 
 <details>
-<summary><b>Prompts show controller buttons, or two kinds of keycaps</b></summary>
+<summary><b>提示显示手柄按键，或出现两种键帽</b></summary>
 
 &nbsp;
 
-**Cause.** The host replaces the prompts itself, or truekeys didn't find its icon library.
+**原因。** 宿主自行替换了提示，或 truekeys 没找到图标库。
 
-**Fix.** Switch the host's own prompt replacement off (larp-amd: `LARP_PROMPTS=xbox`), and check
-that `input_icons_truekeys.gfx` is next to the game's exe. `truekeys.log` says
-*library: … loaded* when it found it.
+**解决方法。** 关闭宿主自带的提示替换（larp-amd：`LARP_PROMPTS=xbox`），并确认 `input_icons_truekeys.gfx` 位于游戏 exe 旁。找到时 `truekeys.log` 会显示 *library: … loaded*。
 
 </details>
 
 <details>
-<summary><b>The installer says "No supported game exe in this folder"</b></summary>
+<summary><b>安装器提示“此文件夹中没有受支持的游戏可执行文件”</b></summary>
 
 &nbsp;
 
-**Cause.** The folder has no exe, or your `game.exe` is a different version.
+**原因。** 文件夹中没有 exe，或你的 `game.exe` 是其他版本。
 
-**Fix.** Pick the folder with the game's `.exe`. Only the build with the SHA-256 under
-[Supported build](#supported-build) works.
+**解决方法。** 选择包含游戏 `.exe` 的文件夹。只有 SHA-256 符合[受支持的版本](#supported-build)的构建可用。
 
 </details>
 
 <details>
-<summary><b>A new control from an update does nothing (e.g. Q for the radio menu)</b></summary>
+<summary><b>更新后的新操作无效（例如电台菜单的 Q）</b></summary>
 
 &nbsp;
 
-**Cause.** Your `truekeys.ini` is from before the update, and the update didn't upgrade it (older
-patchers kept an existing file as it was).
+**原因。** 你的 `truekeys.ini` 来自更新之前，且更新没有升级它（旧版补丁工具会保留已有文件不动）。
 
-**Fix.** Run the installer and press **Update** (or **Reinstall**): it upgrades your file and keeps
-your own changes, and says which. Without the installer:
+**解决方法。** 运行安装器并点击**更新**（或**重新安装**）：它会升级你的文件并保留你的改动，同时说明保留了哪些。没有安装器时：
 
 ```sh
 python3 patcher/ini_upgrade.py /path/to/game/truekeys.ini
 ```
 
-It prints which of your changes it kept; `--dry-run` only shows that. The old file stays next to it
-as `truekeys.ini.before-<n>`.
+它会打印保留了哪些改动；`--dry-run` 仅预览。旧文件会保留在旁边，名称为 `truekeys.ini.before-<n>`。
 
 </details>
 
-## How it works
+## 工作原理
 
-- **App** (`installer/`, egui; `truekeys.exe` / `truekeys`). Install tab: finds the game exe by SHA-256, keeps the game's FidelityFX
-  loader under another name and puts the runtime in its place (built with `--features standin`: a
-  DLL whose entry starts truekeys and whose five exports jump to the original's), writes the icon
-  library, writes or upgrades `truekeys.ini`. On Windows it reads the runtime from `truekeys.dll`
-  beside itself (checked by SHA-256), hashes with the system's SHA-256 (CNG) and draws its window
-  with the system's fonts, so it carries no other program, hash code or font data of its own; the
-  Linux app is one file with everything inside. Bindings tab (`installer/src/editor/`, the editor
-  logic, and `installer/src/ui/`): keeps `truekeys.ini` as its lines, so edits change only the lines
-  they touch and comments, order and line endings stay; shows what each key does per player state
-  (sections, their parents and `[native]`); checks the file the way the runtime's parser does.
-  Saving (`installer/src/app/engine.rs`) backs up, writes atomically, holds `[native]` changes back
-  while the game runs and reads `truekeys-status.txt` to see the file taken, putting the old one
-  back if truekeys reports problem lines.
-- **Stand-in start-up** (`crates/runtime/src/standin.rs`): the host maps the game's DLLs and calls
-  their entry before the game's own; truekeys' entry checks the image is the supported build
-  (header time stamp and size) and starts the plug-in there, before any game code runs.
-- **Runtime** (`crates/runtime`, a freestanding DLL): finds the Windows functions
-  it needs through the game's import table and the loaded system modules, serves the icon
-  library to every UI movie that asks for the game's own, swaps controller icons in prompts for
-  the keycaps of the keys bound to them, and starts the controls.
-- **Controls** (`crates/controls`): per frame (from the game's pad update) reads the keys, works out
-  the player's state, and hands the bound actions' values to the game's action readers. Most
-  keys are native bindings: the game's own keyboard device is attached to the player's controls
-  and each action gets the key as its source, so the game itself decides what is active. The rest
-  goes through the game's own functions, reached by redirected call sites (and one UI vtable slot)
-  checked against the supported build: the cameras' look input (`camera.rs`), the menus' focus, Settings controls and hover
-  (`menu.rs`), the world map's camera (`worldmap.rs`), weapon slots through the game's equip
-  function (`weapons.rs`), the pressure meter as a small movie of our own on the game's UI (`ui.rs`,
-  `meter.rs`), the note in the game's help text box (`toast.rs`), and the action readers and pad
-  writers (`hooks.rs`).
-- **Host layer** (`crates/host`): Windows plumbing without a C runtime: allocator, files, log,
-  checked call-site redirects. On PengVIn (`native.rs`; told by the missing Windows module list) the
-  functions come through the game's own `GetProcAddress`, the few it doesn't have are ours on the C
-  library in the process, and the mouse is read on PengVIn's own Wayland connection with an event
-  queue of ours, or from X11 raw events.
-- **Icon library** (`tools/build_icon_library.py`): written from scratch (SWF / Scaleform GFx
-  tags, AVM2 bytecode) with the pictures in `assets/`; only the class names the game looks icons
-  up by come from the game.
+- **应用**（`installer/`，egui；`truekeys.exe` / `truekeys`）。安装标签页：按 SHA-256 查找游戏 exe，将游戏原版 FidelityFX 加载器改名保留，并用运行时顶替其位置（使用 `--features standin` 构建：入口启动 truekeys、五个导出函数跳转到原文件的 DLL），写入图标库，写入或升级 `truekeys.ini`。Windows 上它从旁边的 `truekeys.dll` 读取运行时（按 SHA-256 校验），使用系统 SHA-256（CNG）计算哈希，并使用系统字体绘制窗口，不携带其他程序、哈希代码或字体数据；Linux 应用则是包含全部内容的单文件。按键绑定标签页（`installer/src/editor/` 为编辑器逻辑，`installer/src/ui/` 为界面）：将 `truekeys.ini` 按行保存，因此编辑只改动涉及的行，注释、顺序和换行符保持不变；按玩家状态显示每个按键的功能（分区、父分区和 `[native]`）；并按运行时解析器的规则检查文件。保存（`installer/src/app/engine.rs`）会先备份、原子写入，游戏运行时暂存 `[native]` 改动，并读取 `truekeys-status.txt` 确认文件已被接受，若 truekeys 报告问题行则恢复旧文件。
+- **替身启动**（`crates/runtime/src/standin.rs`）：宿主映射游戏 DLL 并在游戏自身入口之前调用其入口；truekeys 的入口检查映像是否为受支持版本（头时间戳和大小），并在任何游戏代码运行前启动插件。
+- **运行时**（`crates/runtime`，无依赖的独立 DLL）：通过游戏导入表和已加载系统模块查找所需的 Windows 函数，为所有请求游戏原版图标库的 UI 影片提供图标库，将提示中的手柄图标替换为绑定按键的键帽，并启动控制模块。
+- **控制模块**（`crates/controls`）：每帧（在游戏的 pad 更新中）读取按键、判断玩家状态，并将绑定动作的数值交给游戏的动作读取函数。大多数按键是原生绑定：游戏自带的键盘设备挂接到玩家控制上，每个动作以该按键作为来源，由游戏自身决定是否激活。其余通过重定向调用点（以及一个 UI 虚表槽位）调用游戏自身函数，并对照受支持版本校验：镜头视角输入（`camera.rs`）、菜单焦点、设置控件与悬停（`menu.rs`）、世界地图镜头（`worldmap.rs`）、通过游戏装备函数实现的武器槽位（`weapons.rs`）、在游戏 UI 上绘制的小型自制压力表影片（`ui.rs`、`meter.rs`）、游戏帮助文本框中的提示（`toast.rs`），以及动作读取与 pad 写入（`hooks.rs`）。
+- **宿主层**（`crates/host`）：无 C 运行时的 Windows 底层封装：分配器、文件、日志、带校验的调用点重定向。在 PengVIn 上（`native.rs`；通过缺少 Windows 模块列表判断），函数通过游戏自身的 `GetProcAddress` 获取，缺少的少数函数由进程内 C 库提供；鼠标通过 PengVIn 自己的 Wayland 连接和自制事件队列读取，或从 X11 原始事件读取。
+- **图标库**（`tools/build_icon_library.py`）：使用 `assets/` 中的图片从零编写（SWF / Scaleform GFx 标签、AVM2 字节码）；只有游戏查找图标所用的类名来自游戏。
 
-## Layout
+## 目录结构
 
 ```
-crates/host       Windows plumbing (no_std)
-crates/controls   the controls
-crates/runtime    the runtime (keycaps, start-up); with --features standin, the DLL the installer puts in
-                  (--features pengvin: the one for PengVIn)
-installer/        the app: installer and bindings editor (Windows and Linux)
-patcher/          the older patcher, ini_upgrade.py (brings an old truekeys.ini up to date)
-tools/            build_icon_library.py, previous_defaults.py (config/previous from git), package_release.py
-assets/keycaps    keycap and stick pictures (glyphs.bin = keycap order)
-assets/kenney     Kenney "Input Prompts" pictures used for controller buttons
-config/           default truekeys.ini; previous/: every earlier default (for the upgrade)
-docs/             the control map page (GitHub Pages) and the README images
-docs/research     notes on the game's control system, Ghidra scripts
-data/actions.tsv  the game's action table: index, name hash, name (where used)
-patches/          larp-amd changes only the older patched exe needs
+crates/host       Windows 底层封装（no_std）
+crates/controls   控制逻辑
+crates/runtime    运行时（键帽、启动）；--features standin 时为安装器放入的 DLL
+                  （--features pengvin：供 PengVIn 使用）
+installer/        应用：安装器与按键绑定编辑器（Windows 和 Linux）
+patcher/          旧版补丁工具，ini_upgrade.py（将旧 truekeys.ini 升级到新版本）
+tools/            build_icon_library.py、previous_defaults.py（从 git 生成 config/previous）、package_release.py
+assets/keycaps    键帽与摇杆图片（glyphs.bin = 键帽顺序）
+assets/kenney     Kenney "Input Prompts" 图片，用于手柄按键
+config/           默认 truekeys.ini；previous/：所有历史默认配置（用于升级）
+docs/             按键图页面（GitHub Pages）与 README 图片
+docs/research     游戏控制系统研究笔记、Ghidra 脚本
+data/actions.tsv  游戏动作表：索引、名称哈希、名称（如有）
+patches/          仅旧补丁版 exe 需要的 larp-amd 修改
 ```
 
-## Contributing
+## 参与贡献
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) first: native keyboard & mouse only (never controller
-input), and one key per function. AI agents: [AGENTS.md](AGENTS.md).
+请先阅读 [CONTRIBUTING.md](CONTRIBUTING.md)：仅限原生键鼠（绝不使用手柄输入），以及一个功能对应一个按键。AI 代理请阅读 [AGENTS.md](AGENTS.md)。
 
-## License
+## 许可证
 
-[GNU General Public License v3.0](LICENSE) for everything except the third-party content listed in
-[THIRD-PARTY.md](THIRD-PARTY.md). You can use, change and share truekeys, but if you pass on a copy or
-a changed version, it has to stay under the GPL, with its source available.
+除 [THIRD-PARTY.md](THIRD-PARTY.md) 中列出的第三方内容外，全部采用 [GNU General Public License v3.0](LICENSE)。你可以使用、修改和分享 truekeys，但分发副本或修改版时必须继续遵守 GPL 并提供源码。

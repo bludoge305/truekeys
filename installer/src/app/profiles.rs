@@ -91,7 +91,7 @@ impl Profiles {
     pub fn create(&mut self, name: &str, text: &str) -> std::io::Result<Profile> {
         let p = Profile {
             id: new_id(&self.list),
-            name: Some(clean(name, 60)).filter(|n| !n.is_empty()).unwrap_or_else(|| "Untitled".into()),
+            name: Some(clean(name, 60)).filter(|n| !n.is_empty()).unwrap_or_else(|| "未命名".into()),
             color: COLORS[self.list.len() % COLORS.len()],
             hotkey: String::new(),
         };
@@ -104,7 +104,7 @@ impl Profiles {
 
     pub fn write_text(&mut self, id: &str, text: &str) -> std::io::Result<()> {
         if self.get(id).is_none() {
-            return Err(std::io::Error::other("no such profile"));
+            return Err(std::io::Error::other("没有这个配置"));
         }
         atomic_write(&self.file_of(id), text.as_bytes())
     }
@@ -170,12 +170,12 @@ mod tests {
         let a = ps.create("Driving\tkeys", "[car]\nW = VEH_ACCELERATE\n").unwrap();
         let b = ps.create("", "[foot]\n").unwrap();
         assert_eq!(a.name, "Driving keys");
-        assert_eq!(b.name, "Untitled");
+        assert_eq!(b.name, "未命名");
         ps.set_hotkey(&b.id, "Alt+F3").unwrap();
         ps.shift(&b.id, -1).unwrap();
         ps.rename(&a.id, "Cars").unwrap();
         let again = Profiles::load(&d);
-        assert_eq!(again.list.iter().map(|p| p.name.as_str()).collect::<Vec<_>>(), ["Untitled", "Cars"]);
+        assert_eq!(again.list.iter().map(|p| p.name.as_str()).collect::<Vec<_>>(), ["未命名", "Cars"]);
         assert_eq!(again.list[0].hotkey, "Alt+F3");
         assert_eq!(again.text(&a.id).unwrap(), "[car]\nW = VEH_ACCELERATE\n");
         assert_eq!(again.next_after(&a.id).unwrap().id, b.id);

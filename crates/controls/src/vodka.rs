@@ -93,7 +93,7 @@ pub fn switch_back(text: &str) -> Option<String> {
 }
 
 /// The in-game note after switching VODKA's mode off.
-pub const RESTART_NOTE: &str = "VODKA's own keyboard mode was on: truekeys switched it off. Restart the game once.";
+pub const RESTART_NOTE: &str = "VODKA 自带的键盘模式原本开启：truekeys 已将其关闭。请重启一次游戏。";
 
 /// What the start-up check found (for the log and the in-game note).
 #[derive(Debug, PartialEq)]
@@ -112,7 +112,7 @@ pub enum Found {
 #[cfg(not(test))]
 pub fn check(vodka: bool) -> (Found, String) {
     if host::sys::env_var("LARP_MNK").is_some_and(|v| flag(&String::from_utf16_lossy(&v)) == Some(false)) {
-        return (Found::NoFile, String::from("VODKA: its own keyboard mode is off (LARP_MNK=0)"));
+        return (Found::NoFile, String::from("VODKA：自带的键盘模式已关闭（LARP_MNK=0）"));
     }
     let Some(units) = host::sys::env_var("LARP_MNK_BINDINGS") else {
         let l = if vodka { "VODKA: vodka = on, but the game wasn't started by VODKA's launcher (no LARP_MNK_BINDINGS): nothing to check" } else { "" };

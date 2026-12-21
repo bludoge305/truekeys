@@ -47,39 +47,35 @@ impl Outcome {
     pub fn describe(&self) -> (String, bool) {
         let n = &self.label;
         if let Some(e) = &self.error {
-            return (format!("{n}: {e}"), false);
+            return (format!("{n}：{e}"), false);
         }
         if !self.changed && self.staged.is_none() {
-            return (format!("{n}: already in place."), true);
+            return (format!("{n}：已是当前内容。"), true);
         }
         if self.rolled_back {
             let first = match &self.verdict {
                 Some(Verdict::Problems(notes)) => notes.first().map(|s| format!(" ({s})")).unwrap_or_default(),
                 _ => String::new(),
             };
-            return (format!("{n}: truekeys found problems in the new file, so the old one was put back{first}."), false);
+            return (format!("{n}：truekeys 在新文件中发现问题，已恢复旧文件{first}。"), false);
         }
         let waiting = self.native_added.len() + self.native_removed.len();
         let mut t = match (&self.staged, self.verdict.is_some()) {
-            (Some(_), _) => format!("{n}: saved. {waiting} native key change{} wait{} until the game closes.", plural(waiting), if waiting == 1 { "s" } else { "" }),
-            (None, true) => format!("{n}: saved and live in the game."),
-            (None, false) => format!("{n}: saved."),
+            (Some(_), _) => format!("{n}：已保存。{waiting} 项原生按键改动将在游戏关闭后写入。"),
+            (None, true) => format!("{n}：已保存并在游戏中生效。"),
+            (None, false) => format!("{n}：已保存。"),
         };
         match &self.verdict {
-            Some(Verdict::Clean) => t.push_str(" truekeys read it with no problems."),
+            Some(Verdict::Clean) => t.push_str(" truekeys 读取无误。"),
             Some(Verdict::Problems(notes)) => {
-                t.push_str(&format!(" truekeys reported {} problem line{}.", notes.len(), plural(notes.len())));
+                t.push_str(&format!(" truekeys 报告了 {} 行问题。", notes.len()));
                 return (t, false);
             }
-            Some(Verdict::NoAnswer) => t.push_str(" truekeys didn't confirm it yet."),
+            Some(Verdict::NoAnswer) => t.push_str(" truekeys 尚未确认读取结果。"),
             None => {}
         }
         (t, true)
     }
-}
-
-fn plural(n: usize) -> &'static str {
-    if n == 1 { "" } else { "s" }
 }
 
 /// Writes `req.text` to the game folder's truekeys.ini (see the module notes). Blocks while
@@ -97,7 +93,7 @@ pub fn apply(req: &Request) -> Outcome {
     }
     if current.is_some() {
         if let Err(e) = backups::create(&ini, &req.backups_dir, &format!("before-{}", req.label)) {
-            out.error = Some(format!("couldn't back up truekeys.ini first ({e}); nothing was written"));
+            out.error = Some(format!("无法先备份 truekeys.ini（{e}）；未写入任何内容"));
             return out;
         }
         backups::prune(&req.backups_dir, req.backups_keep);
@@ -105,9 +101,9 @@ pub fn apply(req: &Request) -> Outcome {
     let loads_before = game::read(&req.folder).map_or(0, |(s, _)| s.loads);
     if let Err(e) = atomic_write(&ini, plan.write.as_bytes()) {
         out.error = Some(if e.kind() == std::io::ErrorKind::PermissionDenied {
-            "Windows wouldn't let the app write truekeys.ini (a game in Program Files may need the app run as administrator)".into()
+            "Windows 不允许应用写入 truekeys.ini（游戏若在 Program Files 中，可能需要以管理员身份运行本应用）".into()
         } else {
-            format!("couldn't write truekeys.ini ({e})")
+            format!("无法写入 truekeys.ini（{e}）")
         });
         return out;
     }
@@ -191,7 +187,7 @@ mod tests {
         assert!(written.contains("Space = JUMP") && written.contains("S = MOVE_UD"), "{written}");
         assert_eq!(out.staged.as_deref(), Some(NEW));
         assert_eq!(out.verdict, Some(Verdict::Clean));
-        assert!(out.describe().0.contains("wait"));
+        assert!(out.describe().0.contains("游戏关闭后"));
         let _ = std::fs::remove_dir_all(&d);
     }
 
@@ -212,7 +208,7 @@ mod tests {
         assert!(out.rolled_back);
         assert_eq!(std::fs::read_to_string(req.folder.join("truekeys.ini")).unwrap(), OLD);
         let (text, ok) = out.describe();
-        assert!(!ok && text.contains("put back") && text.contains("Nope"), "{text}");
+        assert!(!ok && text.contains("恢复旧文件") && text.contains("Nope"), "{text}");
         let _ = std::fs::remove_dir_all(&d);
     }
 }

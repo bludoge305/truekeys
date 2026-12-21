@@ -182,7 +182,8 @@ pub fn lerp(a: Color32, b: Color32, t: f32) -> Color32 {
     Color32::from_rgb(m(a.r(), b.r()), m(a.g(), b.g()), m(a.b(), b.b()))
 }
 
-/// Linux: a nicer system font than egui's built-in one when there is one (nothing is shipped).
+/// Linux: a nicer system font than egui's built-in one when there is one (nothing is shipped),
+/// plus a CJK fallback face so Chinese text renders (egui's built-in fonts have no CJK glyphs).
 #[cfg(not(windows))]
 pub fn linux_fonts(ctx: &egui::Context) {
     let candidates = [
@@ -196,9 +197,26 @@ pub fn linux_fonts(ctx: &egui::Context) {
         "/usr/share/fonts/TTF/DejaVuSans.ttf",
         "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
     ];
-    let Some(bytes) = candidates.iter().find_map(|p| std::fs::read(p).ok()) else { return };
+    let cjk_candidates = [
+        "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/google-noto-cjk/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/truetype/wqy/wqy-microhei.ttc",
+        "/usr/share/fonts/wenquanyi/wqy-microhei/wqy-microhei.ttc",
+        "/usr/share/fonts/truetype/arphic/uming.ttc",
+        "/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf",
+    ];
     let mut defs = egui::FontDefinitions::default();
-    defs.font_data.insert("system".into(), std::sync::Arc::new(egui::FontData::from_owned(bytes)));
-    defs.families.entry(egui::FontFamily::Proportional).or_default().insert(0, "system".into());
+    if let Some(bytes) = candidates.iter().find_map(|p| std::fs::read(p).ok()) {
+        defs.font_data.insert("system".into(), std::sync::Arc::new(egui::FontData::from_owned(bytes)));
+        defs.families.entry(egui::FontFamily::Proportional).or_default().insert(0, "system".into());
+    }
+    if let Some(bytes) = cjk_candidates.iter().find_map(|p| std::fs::read(p).ok()) {
+        defs.font_data.insert("cjk".into(), std::sync::Arc::new(egui::FontData::from_owned(bytes)));
+        for family in [egui::FontFamily::Proportional, egui::FontFamily::Monospace] {
+            defs.families.entry(family).or_default().push("cjk".into());
+        }
+    }
     ctx.set_fonts(defs);
 }

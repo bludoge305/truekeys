@@ -30,11 +30,11 @@ def main() -> int:
     version = re.search(r'^version = "([^"]+)"', (ROOT / "installer/Cargo.toml").read_text(), re.M).group(1)
     missing = [p for p in (WIN_EXE, LINUX_EXE, DLL) if not p.is_file()]
     if missing:
-        print("missing (build them first, README.md Build):", *missing, sep="\n  ", file=sys.stderr)
+        print("缺少以下文件（请先按 README.md 的“构建”部分构建）：", *missing, sep="\n  ", file=sys.stderr)
         return 1
     # The Windows app must have been built against this DLL (it checks the SHA-256).
     if DLL.stat().st_mtime > WIN_EXE.stat().st_mtime:
-        print("the DLL is newer than the Windows app: rebuild it", file=sys.stderr)
+        print("DLL 比 Windows 应用更新：请重新构建应用", file=sys.stderr)
         return 1
     out = ROOT / "out/release"
     shutil.rmtree(out, ignore_errors=True)

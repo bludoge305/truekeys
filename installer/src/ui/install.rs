@@ -12,22 +12,22 @@ use crate::pengvin;
 /// A status in words, and whether it is good news.
 pub fn describe(s: &Status) -> (String, bool) {
     let Some(game) = &s.game else {
-        return ("No supported game exe in this folder. Pick the folder that has the game's .exe.".into(), false);
+        return ("此文件夹中没有受支持的游戏可执行文件。请选择包含游戏 .exe 的文件夹。".into(), false);
     };
     let game = core::file_name(game);
     let pengvin = match (s.pengvin(), s.vodka) {
-        (true, true) => " It is set up for PengVIn and VODKA too.",
-        (true, false) => " It is set up for PengVIn too.",
-        (false, true) => " It is set up for VODKA too.",
+        (true, true) => " 也已为 PengVIn 和 VODKA 配置。",
+        (true, false) => " 也已为 PengVIn 配置。",
+        (false, true) => " 也已为 VODKA 配置。",
         (false, false) => "",
     };
     match s.loader {
-        Loader::Truekeys { current: true } => (format!("truekeys is installed and up to date ({game}).{pengvin}"), true),
-        Loader::Truekeys { current: false } => (format!("An older truekeys is installed ({game}). Update to this version.{pengvin}"), true),
-        Loader::Original => (format!("Supported game found ({game}). Ready to install."), true),
-        Loader::Missing if s.original_kept => (format!("Supported game found ({game}). Ready to install."), true),
-        Loader::Missing => (format!("The game's {} is missing: restore the game's files first.", core::LOADER), false),
-        Loader::Unknown => (format!("{} here isn't the game's own (another mod?). Put the game's file back first.", core::LOADER), false),
+        Loader::Truekeys { current: true } => (format!("truekeys 已安装且为最新版本（{game}）。{pengvin}"), true),
+        Loader::Truekeys { current: false } => (format!("已安装旧版 truekeys（{game}）。请更新到此版本。{pengvin}"), true),
+        Loader::Original => (format!("找到受支持的游戏（{game}）。可以安装。"), true),
+        Loader::Missing if s.original_kept => (format!("找到受支持的游戏（{game}）。可以安装。"), true),
+        Loader::Missing => (format!("缺少游戏自带的 {}：请先恢复游戏文件。", core::LOADER), false),
+        Loader::Unknown => (format!("此处的 {} 不是游戏自带的文件（可能是其他模组？）。请先放回游戏原文件。", core::LOADER), false),
     }
 }
 
@@ -77,7 +77,7 @@ impl InstallTab {
                 Job::Install => core::install(&dir, on_pengvin, on_vodka, config, &mut log).err(),
                 Job::Uninstall => core::uninstall(&dir, config, &mut log).err(),
             };
-            let status = core::inspect(&dir).map_err(|e| format!("Can't read {}: {e}", dir.display()));
+            let status = core::inspect(&dir).map_err(|e| format!("无法读取 {}：{e}", dir.display()));
             let _ = tx.send(Done { status, log, error });
             ctx.request_repaint();
         });
@@ -105,8 +105,8 @@ impl InstallTab {
                 if !done.log.is_empty() || done.error.is_some() {
                     self.log = done.log;
                     if let Some(e) = done.error {
-                        shared.toast(format!("Stopped: {e}"), false);
-                        self.log.push(format!("Stopped: {e}"));
+                        shared.toast(format!("已停止：{e}"), false);
+                        self.log.push(format!("已停止：{e}"));
                     }
                 }
             }
@@ -115,21 +115,21 @@ impl InstallTab {
 
         super::page(ui, 720.0, |ui| {
             super::logo::show(ui, super::logo::Kind::Install);
-            ui.label(RichText::new("Install truekeys").size(22.0).strong());
-            ui.label(theme::muted("Native keyboard and mouse controls. Pick the game folder (the one with the game's .exe), then install. Start the game the way you always do."));
+            ui.label(RichText::new("安装 truekeys").size(22.0).strong());
+            ui.label(theme::muted("原生键盘和鼠标操控。选择游戏文件夹（包含游戏 .exe 的文件夹），然后安装。像平常一样启动游戏即可。"));
             ui.add_space(12.0);
 
             theme::card().show(ui, |ui| {
                 ui.set_width(ui.available_width());
-                theme::title(ui, "Game folder", None);
+                theme::title(ui, "游戏文件夹", None);
                 ui.horizontal(|ui| {
                     let w = ui.available_width() - 100.0;
-                    let edit = ui.add_enabled(!busy, egui::TextEdit::singleline(&mut self.folder).hint_text("The folder with the game's .exe").desired_width(w).margin(egui::vec2(8.0, 6.0)));
+                    let edit = ui.add_enabled(!busy, egui::TextEdit::singleline(&mut self.folder).hint_text("包含游戏 .exe 的文件夹").desired_width(w).margin(egui::vec2(8.0, 6.0)));
                     if edit.lost_focus() && !self.folder.trim().is_empty() {
                         self.run(Job::Inspect, &ctx);
                     }
-                    if ui.add_enabled(!busy, egui::Button::new("Browse…").min_size(egui::vec2(92.0, 30.0))).clicked() {
-                        if let Some(p) = rfd::FileDialog::new().set_title("The game folder").pick_folder() {
+                    if ui.add_enabled(!busy, egui::Button::new("浏览…").min_size(egui::vec2(92.0, 30.0))).clicked() {
+                        if let Some(p) = rfd::FileDialog::new().set_title("游戏文件夹").pick_folder() {
                             self.folder = p.display().to_string();
                             self.log.clear();
                             self.run(Job::Inspect, &ctx);
@@ -141,7 +141,7 @@ impl InstallTab {
                 if busy {
                     ui.horizontal(|ui| {
                         ui.spinner();
-                        ui.label(theme::muted("Working…"));
+                        ui.label(theme::muted("正在处理…"));
                     });
                 } else if let Some(s) = status {
                     match s {
@@ -149,7 +149,7 @@ impl InstallTab {
                             let (text, good) = describe(s);
                             status_line(ui, &text, if good { theme::GOOD } else { theme::WARN });
                             if !s.patched_copies.is_empty() {
-                                status_line(ui, "An older truekeys (a patched copy of the game) is here; it isn't needed any more. Uninstall removes it.", theme::WARN);
+                                status_line(ui, "此处有旧版 truekeys（打过补丁的游戏副本）；现在已不需要，卸载时会将其移除。", theme::WARN);
                             }
                         }
                         Err(e) => status_line(ui, e, theme::BAD),
@@ -162,18 +162,18 @@ impl InstallTab {
             let can_install = st.is_some_and(|s| s.game.is_some() && describe(s).1);
             let installed = st.is_some_and(Status::anything);
             let label = match st {
-                Some(s) if s.up_to_date() => "Reinstall",
-                Some(s) if s.installed() => "Update",
-                _ => "Install",
+                Some(s) if s.up_to_date() => "重新安装",
+                Some(s) if s.installed() => "更新",
+                _ => "安装",
             };
 
             theme::card().show(ui, |ui| {
                 ui.set_width(ui.available_width());
-                theme::title(ui, "Your host", Some("Only if it applies to you: other hosts need nothing."));
+                theme::title(ui, "你的宿主", Some("仅在选择适用时开启：其他宿主无需任何设置。"));
                 #[cfg(not(windows))]
                 {
                     let mut on = self.pengvin.unwrap_or(st.is_some_and(|s| s.pengvin()));
-                    theme::row(ui, "I use PengVIn (native Linux)", Some("Adds a second file and switches PengVIn's own keyboard and mouse mode off in its config.toml."), |ui| {
+                    theme::row(ui, "我使用 PengVIn（Linux 原生）", Some("会额外添加一个文件，并在其 config.toml 中关闭 PengVIn 自带的键鼠模式。"), |ui| {
                         ui.add_enabled_ui(!busy, |ui| {
                             if theme::toggle(ui, &mut on).changed() {
                                 self.pengvin = Some(on);
@@ -183,7 +183,7 @@ impl InstallTab {
                     theme::divider(ui);
                 }
                 let mut on = self.vodka.unwrap_or(st.is_some_and(|s| s.vodka));
-                theme::row(ui, "I use VODKA", Some("Switches VODKA's own keyboard and mouse mode off, so truekeys' keys are the only ones."), |ui| {
+                theme::row(ui, "我使用 VODKA", Some("关闭 VODKA 自带的键鼠模式，确保只由 truekeys 的按键生效。"), |ui| {
                     ui.add_enabled_ui(!busy, |ui| {
                         if theme::toggle(ui, &mut on).changed() {
                             self.vodka = Some(on);
@@ -197,14 +197,14 @@ impl InstallTab {
                 if ui.add_enabled(!busy && can_install, theme::primary(label).min_size(egui::vec2(140.0, 36.0))).clicked() {
                     self.run(Job::Install, &ctx);
                 }
-                if ui.add_enabled(!busy && installed, egui::Button::new("Uninstall").min_size(egui::vec2(110.0, 36.0))).clicked() {
+                if ui.add_enabled(!busy && installed, egui::Button::new("卸载").min_size(egui::vec2(110.0, 36.0))).clicked() {
                     self.run(Job::Uninstall, &ctx);
                 }
             });
 
             if !self.log.is_empty() {
                 ui.add_space(16.0);
-                egui::CollapsingHeader::new(theme::muted("What it did")).default_open(true).show(ui, |ui| {
+                egui::CollapsingHeader::new(theme::muted("操作记录")).default_open(true).show(ui, |ui| {
                     egui::Frame::new().fill(theme::CAP_OFF).corner_radius(8).inner_margin(12).show(ui, |ui| {
                         ui.set_width(ui.available_width());
                         egui::ScrollArea::vertical().max_height(200.0).stick_to_bottom(true).show(ui, |ui| {

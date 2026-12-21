@@ -15,6 +15,14 @@ use eframe::egui::{self, FontData, FontDefinitions, FontFamily};
 /// (GDI face name, file in %WINDIR%\Fonts); the first of each list that loads is used.
 const TEXT: &[(&str, &str)] = &[("Segoe UI", "segoeui.ttf"), ("Tahoma", "tahoma.ttf"), ("Arial", "arial.ttf"), ("Verdana", "verdana.ttf")];
 const SYMBOLS: &[(&str, &str)] = &[("Segoe UI Symbol", "seguisym.ttf")];
+// CJK fallback faces for Chinese UI text (the Latin faces above have no Chinese glyphs).
+const CJK: &[(&str, &str)] = &[
+    ("Microsoft YaHei", "msyh.ttc"),
+    ("Microsoft YaHei UI", "msyh.ttc"),
+    ("SimHei", "simhei.ttf"),
+    ("SimSun", "simsun.ttc"),
+    ("NSimSun", "simsun.ttc"),
+];
 const MONO: &[(&str, &str)] = &[("Consolas", "consola.ttf"), ("Courier New", "cour.ttf"), ("Lucida Console", "lucon.ttf")];
 
 mod gdi {
@@ -84,14 +92,17 @@ pub fn system() -> Result<FontDefinitions, String> {
         })
     };
     let text = load(TEXT).ok_or_else(|| {
-        format!("no usable font (looked for {})", TEXT.iter().map(|(face, _)| *face).collect::<Vec<_>>().join(", "))
+        format!("没有可用的字体（已查找 {}）", TEXT.iter().map(|(face, _)| *face).collect::<Vec<_>>().join("、"))
     })?;
     let symbols = load(SYMBOLS);
+    let cjk = load(CJK);
     let mono = load(MONO);
     let mut proportional = vec![text.clone()];
+    proportional.extend(cjk.clone());
     proportional.extend(symbols.clone());
     let mut monospace: Vec<String> = mono.into_iter().collect();
     monospace.push(text);
+    monospace.extend(cjk);
     monospace.extend(symbols);
     defs.families.insert(FontFamily::Proportional, proportional);
     defs.families.insert(FontFamily::Monospace, monospace);

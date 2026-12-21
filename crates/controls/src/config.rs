@@ -390,7 +390,7 @@ pub fn is_mouse_button(code: u16) -> bool {
 fn parse_target(word: &str, groups: &[(String, Vec<Target>)], out: &mut Vec<Target>) -> Result<(), String> {
     if let Some(w) = word.strip_prefix("toggle:") {
         if w.starts_with("tap") || w.starts_with("short") || w.starts_with("hold:") || w.starts_with("toggle:") {
-            return Err(alloc::format!("toggle: does not combine with tap:/short:/hold: ({word})"));
+            return Err(alloc::format!("toggle: 不能与 tap:/short:/hold: 组合使用（{word}）"));
         }
         let start = out.len();
         parse_target(w, groups, out)?;
@@ -401,7 +401,7 @@ fn parse_target(word: &str, groups: &[(String, Vec<Target>)], out: &mut Vec<Targ
     }
     if let Some(step) = word.strip_prefix("level:") {
         let d = step.trim_start_matches('+').parse::<f32>().ok().filter(|d| d.is_finite() && *d != 0.0 && d.abs() <= 1.0);
-        let d = d.ok_or_else(|| alloc::format!("bad level step in {word} (level:+0.05 or level:-0.05)"))?;
+        let d = d.ok_or_else(|| alloc::format!("{word} 中的档位步长无效（应为 level:+0.05 或 level:-0.05）"))?;
         out.push(Target { what: What::Level(d), tap: false, short: false, hold: false, window: (0, 0), toggle: false });
         return Ok(());
     }
@@ -411,7 +411,7 @@ fn parse_target(word: &str, groups: &[(String, Vec<Target>)], out: &mut Vec<Targ
             "prev" => WeaponOp::Prev,
             n => match n.parse::<u8>() {
                 Ok(k @ 1..=9) => WeaponOp::Slot(k),
-                _ => return Err(alloc::format!("bad weapon target {word} (weapon:1 to weapon:9, weapon:next, weapon:prev)")),
+                _ => return Err(alloc::format!("{word} 中的武器目标无效（应为 weapon:1 到 weapon:9、weapon:next 或 weapon:prev）")),
             },
         };
         out.push(Target { what: What::Weapon(op), tap: false, short: false, hold: false, window: (0, 0), toggle: false });
@@ -419,13 +419,13 @@ fn parse_target(word: &str, groups: &[(String, Vec<Target>)], out: &mut Vec<Targ
     }
     if let Some(name) = word.strip_prefix("layer:") {
         if name.is_empty() || !name.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_' || c == b'-') {
-            return Err(alloc::format!("bad layer name in {word}"));
+            return Err(alloc::format!("{word} 中的层名称无效"));
         }
         out.push(Target { what: What::Layer(name.to_ascii_lowercase()), tap: false, short: false, hold: false, window: (0, 0), toggle: false });
         return Ok(());
     }
     let parse_window = |times: &str, kind: &str| -> Result<(u32, u32), String> {
-        let bad = || alloc::format!("bad {kind} times in {word} ({kind}(from-to): in ms, from < to)");
+        let bad = || alloc::format!("{word} 中的 {kind} 时间范围无效（{kind}(from-to)：毫秒，from 必须小于 to）");
         let (from, to) = times.split_once('-').ok_or_else(bad)?;
         let (from, to) = (from.trim().parse::<u32>().map_err(|_| bad())?, to.trim().parse::<u32>().map_err(|_| bad())?);
         if from >= to {
@@ -443,7 +443,7 @@ fn parse_target(word: &str, groups: &[(String, Vec<Target>)], out: &mut Vec<Targ
         (false, true, false, parse_window(times, "short")?, w)
     } else if let Some(w) = word.strip_prefix("hold:") {
         if w.starts_with("tap") || w.starts_with("short") || w.starts_with("hold:") || w.starts_with("toggle:") {
-            return Err(alloc::format!("hold: does not combine with tap:/short:/toggle: ({word})"));
+            return Err(alloc::format!("hold: 不能与 tap:/short:/toggle: 组合使用（{word}）"));
         }
         (false, false, true, (0, 0), w)
     } else {
@@ -453,7 +453,7 @@ fn parse_target(word: &str, groups: &[(String, Vec<Target>)], out: &mut Vec<Targ
         let list = groups
             .iter()
             .find(|(n, _)| n.eq_ignore_ascii_case(g))
-            .ok_or_else(|| alloc::format!("unknown group @{g}"))?;
+            .ok_or_else(|| alloc::format!("未知按键组 @{g}"))?;
         for t in &list.1 {
             let timed = tap || short;
             out.push(Target {
@@ -468,7 +468,7 @@ fn parse_target(word: &str, groups: &[(String, Vec<Target>)], out: &mut Vec<Targ
         return Ok(());
     }
     if let Some(kname) = word.strip_prefix("key:") {
-        let code = key_code(kname).ok_or_else(|| alloc::format!("unknown key {kname}"))?;
+        let code = key_code(kname).ok_or_else(|| alloc::format!("未知按键 {kname}"))?;
         out.push(Target { what: What::Key(code), tap, short, hold, window, toggle: false });
         return Ok(());
     }
@@ -476,18 +476,18 @@ fn parse_target(word: &str, groups: &[(String, Vec<Target>)], out: &mut Vec<Targ
         let pad = PAD
             .iter()
             .find(|(n, _)| n.eq_ignore_ascii_case(p))
-            .ok_or_else(|| alloc::format!("unknown pad input {p}"))?;
+            .ok_or_else(|| alloc::format!("未知手柄输入 {p}"))?;
         out.push(Target { what: What::Pad(pad.1), tap, short, hold, window, toggle: false });
         return Ok(());
     }
     let (name, value) = match word.split_once('*') {
         Some((n, "level")) => (n, LEVEL),
-        Some((n, v)) => (n, v.parse::<f32>().map_err(|_| alloc::format!("bad value in {word}"))?),
+        Some((n, v)) => (n, v.parse::<f32>().map_err(|_| alloc::format!("{word} 中的数值无效"))?),
         None => (word, 1.0),
     };
     let name = name.strip_prefix("INPUT_").unwrap_or(name);
     if name.is_empty() || !name.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'_') {
-        return Err(alloc::format!("bad action name {word}"));
+        return Err(alloc::format!("动作名称无效：{word}"));
     }
     out.push(Target { what: What::Action(canonical_action(name), None, value), tap, short, hold, window, toggle: false });
     Ok(())
@@ -542,14 +542,14 @@ impl Config {
                 continue;
             }
             let Some((name, rest)) = line.split_once('=') else {
-                notes.push(alloc::format!("line {}: expected @name = targets", n + 1));
+                notes.push(alloc::format!("第 {} 行：应为 @name = targets", n + 1));
                 continue;
             };
             let name = name.trim().trim_start_matches('@');
             let mut list = Vec::new();
             for w in words(rest) {
                 if let Err(e) = parse_target(w, &groups, &mut list) {
-                    notes.push(alloc::format!("line {}: {e}", n + 1));
+                    notes.push(alloc::format!("第 {} 行：{e}", n + 1));
                 }
             }
             groups.push((String::from(name), list));
@@ -597,7 +597,7 @@ impl Config {
                 continue;
             }
             let Some((lhs, rhs)) = line.split_once('=') else {
-                notes.push(alloc::format!("line {}: expected key = targets", n + 1));
+                notes.push(alloc::format!("第 {} 行：应为 键 = 目标", n + 1));
                 continue;
             };
             let (lhs, rhs) = (lhs.trim(), rhs.trim());
@@ -617,27 +617,27 @@ impl Config {
                             }
                             Ok(())
                         }
-                        None => Err(alloc::format!("unknown key {lhs}")),
+                        None => Err(alloc::format!("未知按键 {lhs}")),
                     },
                     _ => Ok(()),
                 };
                 if let Err(e) = r {
-                    notes.push(alloc::format!("line {}: {e}", n + 1));
+                    notes.push(alloc::format!("第 {} 行：{e}", n + 1));
                 }
                 continue;
             }
             let Some(sec) = current else {
-                notes.push(alloc::format!("line {}: binding outside a section", n + 1));
+                notes.push(alloc::format!("第 {} 行：绑定写在分区之外", n + 1));
                 continue;
             };
             let Some(code) = key_code(lhs) else {
-                notes.push(alloc::format!("line {}: unknown key {lhs}", n + 1));
+                notes.push(alloc::format!("第 {} 行：未知按键 {lhs}", n + 1));
                 continue;
             };
             let mut targets = Vec::new();
             for w in words(rhs) {
                 if let Err(e) = parse_target(w, &groups, &mut targets) {
-                    notes.push(alloc::format!("line {}: {e}", n + 1));
+                    notes.push(alloc::format!("第 {} 行：{e}", n + 1));
                 }
             }
             let binds = &mut cfg.sections[sec].binds;
@@ -649,7 +649,7 @@ impl Config {
         for s in &cfg.sections {
             if let Some(p) = &s.parent {
                 if explicit.contains(&s.name) && !cfg.sections.iter().any(|o| &o.name == p) {
-                    notes.push(alloc::format!("[{}]: parent [{}] does not exist", s.name, p));
+                    notes.push(alloc::format!("[{}]：父分区 [{}] 不存在", s.name, p));
                 }
             }
         }
@@ -657,10 +657,10 @@ impl Config {
     }
 
     fn option(&mut self, key: &str, value: &str) -> Result<(), String> {
-        let ms = || value.parse::<u64>().map_err(|_| alloc::format!("{key}: expected milliseconds"));
+        let ms = || value.parse::<u64>().map_err(|_| alloc::format!("{key}：应为毫秒数"));
         match key {
             "aim_key" if value.is_empty() => self.aim_key = None,
-            "aim_key" => self.aim_key = Some(key_code(value).ok_or_else(|| alloc::format!("unknown key {value}"))?),
+            "aim_key" => self.aim_key = Some(key_code(value).ok_or_else(|| alloc::format!("未知按键 {value}"))?),
             "tap_ms" => self.tap_ms = ms()?,
             "hold_ms" => self.hold_ms = ms()?,
             "wheel_ms" => self.wheel_ms = ms()?,
@@ -671,22 +671,22 @@ impl Config {
                 ms()?;
             }
             "pressure_key" if value.is_empty() => self.pressure_key = None,
-            "pressure_key" => self.pressure_key = Some(key_code(value).ok_or_else(|| alloc::format!("unknown key {value}"))?),
+            "pressure_key" => self.pressure_key = Some(key_code(value).ok_or_else(|| alloc::format!("未知按键 {value}"))?),
             "pressure_counts" => {
-                self.pressure_counts = value.parse::<f32>().ok().filter(|v| v.is_finite() && (20.0..=20_000.0).contains(v)).ok_or_else(|| alloc::format!("{key}: expected 20-20000 mouse counts"))?
+                self.pressure_counts = value.parse::<f32>().ok().filter(|v| v.is_finite() && (20.0..=20_000.0).contains(v)).ok_or_else(|| alloc::format!("{key}：应为 20-20000 的鼠标计数"))?
             }
             "pressure_note" => {
                 self.pressure_note = match value.to_ascii_lowercase().as_str() {
                     "on" => true,
                     "off" => false,
-                    _ => return Err(alloc::format!("pressure_note: expected on or off, not {value}")),
+                    _ => return Err(alloc::format!("pressure_note：应为 on 或 off，而不是 {value}")),
                 }
             }
             "vodka" => {
                 self.vodka = match value.to_ascii_lowercase().as_str() {
                     "on" => true,
                     "off" => false,
-                    _ => return Err(alloc::format!("vodka: expected on or off, not {value}")),
+                    _ => return Err(alloc::format!("vodka：应为 on 或 off，而不是 {value}")),
                 }
             }
             "pressure_actions" => {
@@ -697,18 +697,18 @@ impl Config {
                     .collect()
             }
             "map_pan_speed" | "map_cursor_speed" => {
-                let v = value.parse::<f32>().ok().filter(|v| v.is_finite() && *v > 0.0).ok_or_else(|| alloc::format!("{key}: expected a number above 0"))?;
+                let v = value.parse::<f32>().ok().filter(|v| v.is_finite() && *v > 0.0).ok_or_else(|| alloc::format!("{key}：应为大于 0 的数字"))?;
                 match key {
                     "map_pan_speed" => self.map_pan_speed = v,
                     _ => self.map_cursor_speed = v,
                 }
             }
-            "map_click_slop" => self.map_click_slop = value.parse::<i32>().ok().filter(|v| (0..=200).contains(v)).ok_or_else(|| alloc::format!("{key}: expected 0-200"))?,
+            "map_click_slop" => self.map_click_slop = value.parse::<i32>().ok().filter(|v| (0..=200).contains(v)).ok_or_else(|| alloc::format!("{key}：应为 0-200"))?,
             "write_watch" => {
                 self.write_watch = match value.to_ascii_lowercase().as_str() {
                     "on" | "true" | "1" => true,
                     "off" | "false" | "0" => false,
-                    _ => return Err(alloc::format!("write_watch: expected on or off")),
+                    _ => return Err(alloc::format!("write_watch：应为 on 或 off")),
                 }
             }
             "map_drag_invert" | "map_wheel_invert" => {
@@ -723,7 +723,7 @@ impl Config {
                 let on = match value.to_ascii_lowercase().as_str() {
                     "on" | "true" | "1" => true,
                     "off" | "false" | "0" => false,
-                    _ => return Err(alloc::format!("{key}: expected on or off, not {value}")),
+                    _ => return Err(alloc::format!("{key}：应为 on 或 off，而不是 {value}")),
                 };
                 if key == "log" { self.log = on } else { self.log_reads = on }
             }
@@ -732,7 +732,7 @@ impl Config {
                     "auto" => HostPad::Auto,
                     "ignore" | "off" => HostPad::Ignore,
                     "keep" | "on" => HostPad::Keep,
-                    _ => return Err(alloc::format!("host_pad: expected auto, ignore or keep, not {value}")),
+                    _ => return Err(alloc::format!("host_pad：应为 auto、ignore 或 keep，而不是 {value}")),
                 }
             }
             "memscan_action" if value.is_empty() => self.memscan_action = None,
@@ -740,8 +740,8 @@ impl Config {
             "keybind" => {
                 self.keybind.clear();
                 for w in value.split_whitespace() {
-                    let (a, kname) = w.split_once(':').ok_or_else(|| alloc::format!("keybind: expected ACTION:Key, got {w}"))?;
-                    let code = key_code(kname).ok_or_else(|| alloc::format!("keybind: unknown key {kname}"))?;
+                    let (a, kname) = w.split_once(':').ok_or_else(|| alloc::format!("keybind：应为 ACTION:Key，得到的是 {w}"))?;
+                    let code = key_code(kname).ok_or_else(|| alloc::format!("keybind：未知按键 {kname}"))?;
                     self.keybind.push((a.trim_start_matches("INPUT_").to_uppercase(), code));
                 }
             }
@@ -755,15 +755,15 @@ impl Config {
             "rebind_copy" => {
                 self.rebind_copy.clear();
                 for w in value.split_whitespace() {
-                    let (a, b) = w.split_once('=').ok_or_else(|| alloc::format!("rebind_copy: expected ACTION=OTHER, got {w}"))?;
+                    let (a, b) = w.split_once('=').ok_or_else(|| alloc::format!("rebind_copy：应为 ACTION=OTHER，得到的是 {w}"))?;
                     self.rebind_copy.push((a.trim_start_matches("INPUT_").to_uppercase(), b.trim_start_matches("INPUT_").to_uppercase()));
                 }
             }
             "rebind" => {
                 self.rebind.clear();
                 for w in value.split_whitespace() {
-                    let (a, v) = w.split_once(':').ok_or_else(|| alloc::format!("rebind: expected ACTION:0xSOURCE, got {w}"))?;
-                    let v = u32::from_str_radix(v.trim_start_matches("0x"), 16).map_err(|_| alloc::format!("rebind: bad source {v}"))?;
+                    let (a, v) = w.split_once(':').ok_or_else(|| alloc::format!("rebind：应为 ACTION:0xSOURCE，得到的是 {w}"))?;
+                    let v = u32::from_str_radix(v.trim_start_matches("0x"), 16).map_err(|_| alloc::format!("rebind：来源无效 {v}"))?;
                     self.rebind.push((a.trim_start_matches("INPUT_").to_uppercase(), v));
                 }
             }
@@ -783,11 +783,11 @@ impl Config {
                     .collect()
             }
             k if k.starts_with("kind.") => {
-                let kind = k[5..].parse::<u8>().map_err(|_| alloc::format!("{k}: expected kind.<0-255>"))?;
+                let kind = k[5..].parse::<u8>().map_err(|_| alloc::format!("{k}：应为 kind.<0-255>"))?;
                 self.kinds.retain(|(n, _)| *n != kind);
                 self.kinds.push((kind, String::from(value)));
             }
-            _ => return Err(alloc::format!("unknown option {key}")),
+            _ => return Err(alloc::format!("未知选项 {key}")),
         }
         Ok(())
     }
@@ -798,12 +798,12 @@ impl Config {
                 .parse::<f32>()
                 .ok()
                 .filter(|v| v.is_finite() && (lo..=hi).contains(v))
-                .ok_or_else(|| alloc::format!("{key}: expected a number {lo}-{hi}"))
+                .ok_or_else(|| alloc::format!("{key}：应为 {lo}-{hi} 的数字"))
         };
         let flag = || match value.to_ascii_lowercase().as_str() {
             "true" | "on" | "yes" | "1" => Ok(true),
             "false" | "off" | "no" | "0" => Ok(false),
-            _ => Err(alloc::format!("{key}: expected true or false")),
+            _ => Err(alloc::format!("{key}：应为 true 或 false")),
         };
         let m = &mut self.mouse;
         match key {
@@ -813,7 +813,7 @@ impl Config {
                     "direct" => CameraMode::Direct,
                     "look" => CameraMode::Look,
                     "off" => CameraMode::Off,
-                    _ => return Err(String::from("camera: expected native, direct, look or off")),
+                    _ => return Err(String::from("camera：应为 native、direct、look 或 off")),
                 }
             }
             "sensitivity" => m.sensitivity = num(0.05, 10.0)?,
@@ -835,10 +835,10 @@ impl Config {
                     "on" | "true" | "1" | "yes" => 0,
                     "off" | "false" | "0" | "no" => 1,
                     "auto" => 2,
-                    _ => return Err(alloc::format!("{key}: expected on, off or auto")),
+                    _ => return Err(alloc::format!("{key}：应为 on、off 或 auto")),
                 }
             }
-            _ => return Err(alloc::format!("unknown mouse setting {key}")),
+            _ => return Err(alloc::format!("未知鼠标设置 {key}")),
         }
         Ok(())
     }

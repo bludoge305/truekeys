@@ -45,11 +45,11 @@ class PE:
         self.b = bytearray(data)
         self.pe = struct.unpack_from('<I', self.b, 0x3C)[0]
         if self.b[self.pe:self.pe + 4] != b'PE\0\0':
-            raise SystemExit('not a PE file')
+            raise SystemExit('不是 PE 文件')
         self.fh = self.pe + 4
         self.opt = self.pe + 24
         if struct.unpack_from('<H', self.b, self.opt)[0] != 0x20B:
-            raise SystemExit('not a 64-bit image')
+            raise SystemExit('不是 64 位映像')
         self.nsec = struct.unpack_from('<H', self.b, self.fh + 2)[0]
         self.osz = struct.unpack_from('<H', self.b, self.fh + 16)[0]
         self.sec0 = self.opt + self.osz
@@ -92,7 +92,7 @@ def dll_image(dll):
     """The runtime DLL laid out at its RVAs (bytes), its relocations (RVAs of DIR64 slots), its
     preferred base and its export `truekeys_start` (RVA)."""
     if dll.dir(1)[0]:
-        raise SystemExit('the runtime DLL must have no imports')
+        raise SystemExit('运行时 DLL 不能包含导入表')
     img = bytearray(dll.size_of_image)
     img[:dll.u32(dll.opt + 60)] = dll.b[:dll.u32(dll.opt + 60)]
     for name, va, vs, ro, rs in dll.sections():
@@ -110,7 +110,7 @@ def dll_image(dll):
             if t == IMAGE_REL_BASED_DIR64:
                 relocs.append(page + off)
             elif t != IMAGE_REL_BASED_ABSOLUTE:
-                raise SystemExit(f'unsupported relocation type {t}')
+                raise SystemExit(f'不支持的重定位类型 {t}')
         at += blk
     erva, _ = dll.dir(0)
     n, funcs, names, ords = struct.unpack_from('<IIII', img, erva + 0x18)
@@ -122,7 +122,7 @@ def dll_image(dll):
             ordinal = struct.unpack_from('<H', img, ords + 2 * i)[0]
             start = struct.unpack_from('<I', img, funcs + 4 * ordinal)[0]
     if start is None:
-        raise SystemExit('the runtime DLL exports no truekeys_start')
+        raise SystemExit('运行时 DLL 未导出 truekeys_start')
     return img, relocs, dll.image_base, start
 
 
@@ -176,9 +176,9 @@ def main():
         paths = [os.path.join(root, *parts) for parts in parts_list]
         return next((p for p in paths if os.path.exists(p)), paths[0])
 
-    ap = argparse.ArgumentParser(description='Links the keyboard & mouse runtime into a copy of the game exe.')
-    ap.add_argument('exe', help="the game's exe (only read)")
-    ap.add_argument('--out', help='the copy to write (default: <exe name>_truekeys.exe next to it)')
+    ap = argparse.ArgumentParser(description='将键鼠运行时链接进游戏 exe 的副本。')
+    ap.add_argument('exe', help='游戏 exe（只读）')
+    ap.add_argument('--out', help='要写入的副本（默认：同目录下的 <exe 名称>_truekeys.exe）')
     ap.add_argument('--runtime', default=find(('target', 'x86_64-pc-windows-msvc', 'release', 'truekeys_runtime.dll'), ('truekeys_runtime.dll',)))
     ap.add_argument('--library', default=find(('out', 'input_icons_truekeys.gfx'), ('input_icons_truekeys.gfx',)))
     ap.add_argument('--bindings', default=find(('config', 'truekeys.ini'), ('truekeys.ini',)))
@@ -190,20 +190,20 @@ def main():
     stem, ext = os.path.splitext(os.path.basename(src))
     out = os.path.abspath(a.out) if a.out else os.path.join(game_dir, f'{stem}_truekeys{ext or ".exe"}')
     if os.path.normcase(out) == os.path.normcase(src):
-        raise SystemExit('refusing to overwrite the original exe')
+        raise SystemExit('拒绝覆盖原始 exe')
     dll_path = a.runtime
-    for path, what in ((dll_path, 'the runtime (cargo build --release)'), (a.library, 'the icon library (tools/build_icon_library.py)')):
+    for path, what in ((dll_path, '运行时（cargo build --release）'), (a.library, '图标库（tools/build_icon_library.py）')):
         if not os.path.exists(path):
-            raise SystemExit(f'{path} missing: build {what} first')
+            raise SystemExit(f'缺少 {path}：请先构建 {what}')
     data = open(src, 'rb').read()
     digest = hashlib.sha256(data).hexdigest()
     if digest != SUPPORTED_SHA256:
-        raise SystemExit(f'{src}: not the supported build (sha256 {digest})')
+        raise SystemExit(f'{src}：不是受支持的版本（sha256 {digest}）')
     exe = PE(data)
     if any(n == SECTION_NAME for n, *_ in exe.sections()):
-        raise SystemExit('already patched')
+        raise SystemExit('已经打过补丁')
     if exe.dir(4)[0]:
-        raise SystemExit('the exe is signed; refusing')
+        raise SystemExit('该 exe 已签名，拒绝处理')
     dll = PE(open(dll_path, 'rb').read())
     img, slots, dll_base, start = dll_image(dll)
 
@@ -218,7 +218,7 @@ def main():
     # The game's import directory as the original header has it (hosts may hide it at run time).
     slot = export_rva(img, dll, b'TRUEKEYS_IMPORT_DIR')
     if slot is None:
-        raise SystemExit('the runtime DLL exports no TRUEKEYS_IMPORT_DIR')
+        raise SystemExit('运行时 DLL 未导出 TRUEKEYS_IMPORT_DIR')
     struct.pack_into('<II', img, slot, *exe.dir(1))
 
     old_rva, old_size = exe.dir(5)
@@ -237,7 +237,7 @@ def main():
     hdr = exe.sec0 + 40 * exe.nsec
     first_raw = min(ro for *_, ro, rs in exe.sections() if rs)
     if hdr + 40 > first_raw:
-        raise SystemExit('no room for another section header')
+        raise SystemExit('没有空间容纳新的节头')
     raw_off = align(len(exe.b), exe.file_align)
     raw_size = align(len(body), exe.file_align)
     virt_size = len(body)
@@ -255,13 +255,13 @@ def main():
     tmp = out + '.tmp'
     open(tmp, 'wb').write(exe.b)
     os.replace(tmp, out)
-    print(f'{out}: runtime linked at rva {dll_rva:#x} ({len(img)} bytes, {len(slots)} relocations), '
-          f'entry stub at {sec_rva:#x} -> truekeys_start {dll_rva + start:#x}, original entry {orig_entry:#x}')
+    print(f'{out}：运行时已链接到 rva {dll_rva:#x}（{len(img)} 字节，{len(slots)} 个重定位），'
+          f'入口存根位于 {sec_rva:#x} -> truekeys_start {dll_rva + start:#x}，原入口 {orig_entry:#x}')
     shutil.copyfile(a.library, os.path.join(game_dir, 'input_icons_truekeys.gfx'))
     ini = os.path.join(game_dir, 'truekeys.ini')
     if not os.path.exists(ini):
         shutil.copyfile(a.bindings, ini)
-        print(f'{ini}: default bindings written')
+        print(f'{ini}：已写入默认绑定')
     else:
         ini_upgrade.upgrade(ini, open(a.bindings, encoding='utf-8').read(), a.previous)
 

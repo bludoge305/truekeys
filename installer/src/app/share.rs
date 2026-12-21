@@ -18,7 +18,7 @@ pub fn export_text(name: &str, text: &str) -> String {
     let name: String = name.chars().filter(|c| !c.is_control()).collect();
     let name = name.trim();
     format!(
-        "{NAME_TAG} {}\n{MADE_TAG}{VERSION}. Import it on the truekeys app's Bindings tab (Preset > Import a preset).\n{}",
+        "{NAME_TAG} {}\n{MADE_TAG}{VERSION}. 可在 truekeys 应用的“按键绑定”标签页导入（预设 > 导入预设…）。\n{}",
         if name.is_empty() { "Untitled" } else { name },
         strip_header(text).1
     )
@@ -72,7 +72,7 @@ pub fn read(stem: &str, raw: &str) -> Result<Incoming, String> {
     let doc = Doc::parse(body);
     let m = Model::build(&doc);
     if m.native.is_empty() && m.sections.iter().all(|s| s.binds.is_empty()) {
-        return Err("This isn't a truekeys.ini: it has no key bindings.".into());
+        return Err("这不是 truekeys.ini：其中没有任何按键绑定。".into());
     }
     let (text, from, changes) = match ini::upgrade(body, payload::INI, payload::PREVIOUS_INIS) {
         // An earlier default that binds the same as this one (only its comments differ) counts as
@@ -86,7 +86,7 @@ pub fn read(stem: &str, raw: &str) -> Result<Incoming, String> {
     };
     let problems = model::warnings(&Model::build(&Doc::parse(&text))).into_iter().filter(|w| w.kind == WarnKind::Syntax).map(|w| w.text).collect();
     let stem = stem.trim_end_matches(".truekeys").trim();
-    let name = name.unwrap_or_else(|| if stem.is_empty() || stem.eq_ignore_ascii_case("truekeys") { "Shared preset".into() } else { stem.to_string() });
+    let name = name.unwrap_or_else(|| if stem.is_empty() || stem.eq_ignore_ascii_case("truekeys") { "共享预设".into() } else { stem.to_string() });
     Ok(Incoming { name, made_with, text, from, changes, problems })
 }
 
@@ -111,7 +111,7 @@ mod tests {
         assert!(got.problems.is_empty(), "{:?}", got.problems);
         // A misspelt action is reported.
         let typo = read("x", &mine.replace("\nC = LOOK_BEHIND\n", "\nC = LOOK_BEHIND LOOK_BEHND\n")).unwrap();
-        assert!(typo.problems.iter().any(|p| p.contains("unknown action LOOK_BEHND")), "{:?}", typo.problems);
+        assert!(typo.problems.iter().any(|p| p.contains("未知动作 LOOK_BEHND")), "{:?}", typo.problems);
     }
 
     #[test]
@@ -130,7 +130,7 @@ mod tests {
     #[test]
     fn not_a_bindings_file() {
         assert!(read("notes", "hello\nworld\n").is_err());
-        assert_eq!(read("truekeys", payload::INI).unwrap().name, "Shared preset");
+        assert_eq!(read("truekeys", payload::INI).unwrap().name, "共享预设");
         assert_eq!(read("Driving.truekeys", payload::INI).unwrap().changed_keys(), 0);
     }
 }

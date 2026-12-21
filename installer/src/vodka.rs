@@ -132,7 +132,7 @@ fn read(path: &Path) -> Result<String, String> {
     match std::fs::read_to_string(path) {
         Ok(t) => Ok(t),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(String::new()),
-        Err(e) => Err(format!("reading {}: {e}", path.display())),
+        Err(e) => Err(format!("读取 {} 失败：{e}", path.display())),
     }
 }
 
@@ -141,12 +141,12 @@ pub fn switch_off_in(dir: &Path, log: &mut Vec<String>) -> Result<(), String> {
     let path = dir.join(FILE);
     let old = read(&path)?;
     let Some(new) = switch_off(&old) else {
-        log.push(format!("VODKA: its own keyboard mode is off already ({FILE})"));
+        log.push(format!("VODKA：自带的键盘模式已关闭（{FILE}）"));
         return Ok(());
     };
-    write(&path, &new).map_err(|e| format!("writing {}: {e}; put Enabled = 0 in it by hand", path.display()))?;
-    log.push(format!("VODKA: switched its own keyboard mode off ({FILE}: Enabled = 0)"));
-    log.push("VODKA: if its launcher uses another bindings file, truekeys switches the mode off there at the first start and asks for one restart".into());
+    write(&path, &new).map_err(|e| format!("写入 {} 失败：{e}；请手动在其中写入 Enabled = 0", path.display()))?;
+    log.push(format!("VODKA：已关闭其自带的键盘模式（{FILE}：Enabled = 0）"));
+    log.push("VODKA：如果其启动器使用其他绑定文件，truekeys 会在首次启动时关闭那里的该模式，并提示重启一次".into());
     Ok(())
 }
 
@@ -156,11 +156,11 @@ pub fn switch_back_in(dir: &Path, log: &mut Vec<String>) -> Result<(), String> {
     let Some(old) = read(&path)?.into() else { return Ok(()) };
     let Some(new) = switch_back(&old) else { return Ok(()) };
     if new.trim_start_matches('\u{FEFF}').trim().is_empty() {
-        std::fs::remove_file(&path).map_err(|e| format!("removing {}: {e}", path.display()))?;
+        std::fs::remove_file(&path).map_err(|e| format!("删除 {} 失败：{e}", path.display()))?;
     } else {
-        write(&path, &new).map_err(|e| format!("writing {}: {e}", path.display()))?;
+        write(&path, &new).map_err(|e| format!("写入 {} 失败：{e}", path.display()))?;
     }
-    log.push(format!("VODKA: its keyboard mode setting is back as it was ({FILE})"));
+    log.push(format!("VODKA：键盘模式设置已恢复原样（{FILE}）"));
     Ok(())
 }
 
@@ -198,7 +198,7 @@ mod tests {
         assert_eq!(added, "[options]\nvodka = on\ntap_ms = 120\n");
         assert!(ini_on(&set_ini("[foot]\nW = MOVE_UD*-1\n", true)));
         // The default file has the line.
-        assert!(!ini_on(crate::payload::INI) && crate::payload::INI.contains("\nvodka = off\n"));
+        assert!(!ini_on(crate::payload::INI) && crate::payload::INI.lines().any(|l| l.trim() == "vodka = off"));
     }
 
     #[test]

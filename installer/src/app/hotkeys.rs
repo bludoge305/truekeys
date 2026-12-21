@@ -36,14 +36,14 @@ pub fn normalize(input: &str) -> Result<String, String> {
             continue;
         }
         if key.is_some() {
-            return Err("Use one key with the modifiers.".into());
+            return Err("修饰键之外只能使用一个按键。".into());
         }
         let up = part.to_ascii_uppercase();
         let ok = (up.len() == 1 && up.chars().all(|c| c.is_ascii_alphanumeric()))
             || up.strip_prefix('F').and_then(|n| n.parse::<u8>().ok()).is_some_and(|n| (1..=24).contains(&n))
             || ["HOME", "END", "INSERT", "DELETE", "PAGEUP", "PAGEDOWN", "PAUSE"].contains(&up.as_str());
         if !ok {
-            return Err(format!("{part} can't be a hotkey key: use a letter, a digit or F1 to F24."));
+            return Err(format!("{part} 不能用作热键按键：请使用字母、数字或 F1 到 F24。"));
         }
         key = Some(match up.as_str() {
             "PAGEUP" => "PageUp".into(),
@@ -56,9 +56,9 @@ pub fn normalize(input: &str) -> Result<String, String> {
             _ => up,
         });
     }
-    let key = key.ok_or("Add a key as well as the modifiers.")?;
+    let key = key.ok_or("修饰键之外还需要一个按键。")?;
     if mods.is_empty() && !key.starts_with('F') {
-        return Err("Add Ctrl, Alt or Shift: a bare key would stop working everywhere else.".into());
+        return Err("请加上 Ctrl、Alt 或 Shift 修饰键：单独的按键会影响其他程序的正常输入。".into());
     }
     let order = ["Ctrl", "Alt", "Shift", "Super"];
     let mut out: Vec<String> = order.iter().filter(|m| mods.contains(m)).map(|m| m.to_string()).collect();
@@ -130,7 +130,7 @@ impl Hotkeys {
                 }
             };
             if self.actions.contains_key(&hk.id()) {
-                self.failed.insert(text.clone(), "Another hotkey here uses the same keys.".into());
+                self.failed.insert(text.clone(), "此处的另一个热键使用了相同的按键。".into());
                 continue;
             }
             match m.register(hk) {
@@ -139,7 +139,7 @@ impl Hotkeys {
                     self.actions.insert(hk.id(), action.clone());
                 }
                 Err(_) => {
-                    self.failed.insert(text.clone(), "Another program already uses these keys.".into());
+                    self.failed.insert(text.clone(), "其他程序已经占用了这些按键。".into());
                 }
             }
         }

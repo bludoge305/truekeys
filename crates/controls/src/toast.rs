@@ -76,7 +76,7 @@ impl Notice {
 /// The note's text, for the pressure key `key` (as the bindings file names it).
 pub fn text(key: &str) -> String {
     let key = crate::meter::key_label(key);
-    alloc::format!("Trigger pressure: tap {key}, then move the mouse up or down to set it.")
+    alloc::format!("扳机压力：轻按 {key}，然后上下移动鼠标进行调节。")
 }
 
 /// Shows `text` in the help text box. Ok(false): the game doesn't take messages right now.
@@ -143,7 +143,7 @@ mod tests {
 
     #[test]
     fn the_text_names_the_key() {
-        assert_eq!(text("LAlt"), "Trigger pressure: tap ALT, then move the mouse up or down to set it.");
-        assert!(text("Mouse4").contains("tap MOUSE4,"));
+        assert_eq!(text("LAlt"), "扳机压力：轻按 ALT，然后上下移动鼠标进行调节。");
+        assert!(text("Mouse4").contains("轻按 MOUSE4，"));
     }
 }

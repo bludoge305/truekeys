@@ -58,8 +58,8 @@ fn shipped_icons() -> impl Iterator<Item = (usize, &'static [u8])> {
 
 /// Writes the icon and the entry for this exe (replacing an older one).
 pub fn add() -> Result<(), String> {
-    let home = data_home().ok_or("no home folder ($HOME isn't set)")?;
-    let exe = std::env::current_exe().map_err(|e| format!("can't find this program's path: {e}"))?;
+    let home = data_home().ok_or("找不到用户主目录（未设置 $HOME）")?;
+    let exe = std::env::current_exe().map_err(|e| format!("找不到本程序的路径：{e}"))?;
     for (size, png) in shipped_icons() {
         write(&icon_path(&home, size), png)?;
     }
@@ -70,12 +70,12 @@ pub fn add() -> Result<(), String> {
 
 /// Removes the entry and its icons.
 pub fn remove() -> Result<(), String> {
-    let home = data_home().ok_or("no home folder ($HOME isn't set)")?;
+    let home = data_home().ok_or("找不到用户主目录（未设置 $HOME）")?;
     for path in std::iter::once(entry_path(&home)).chain(SIZES.iter().map(|&s| icon_path(&home, s))) {
         match std::fs::remove_file(&path) {
             Ok(()) => {}
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
-            Err(e) => return Err(format!("can't remove {}: {e}", path.display())),
+            Err(e) => return Err(format!("无法删除 {}：{e}", path.display())),
         }
     }
     reload_icons();
@@ -100,19 +100,19 @@ fn reload_icons() {
 /// Writes a new file and renames it over the old one. The rename also changes the folder, which
 /// is what icon caches (KDE's) watch: rewriting a file in place can leave the old icon showing.
 fn write(path: &Path, bytes: &[u8]) -> Result<(), String> {
-    let dir = path.parent().ok_or("no folder")?;
-    std::fs::create_dir_all(dir).map_err(|e| format!("can't create {}: {e}", dir.display()))?;
+    let dir = path.parent().ok_or("找不到所在文件夹")?;
+    std::fs::create_dir_all(dir).map_err(|e| format!("无法创建 {}：{e}", dir.display()))?;
     let tmp = dir.join(format!(".{}.new", path.file_name().unwrap_or_default().to_string_lossy()));
-    std::fs::write(&tmp, bytes).map_err(|e| format!("can't write {}: {e}", tmp.display()))?;
+    std::fs::write(&tmp, bytes).map_err(|e| format!("无法写入 {}：{e}", tmp.display()))?;
     std::fs::rename(&tmp, path).map_err(|e| {
         let _ = std::fs::remove_file(&tmp);
-        format!("can't replace {}: {e}", path.display())
+        format!("无法替换 {}：{e}", path.display())
     })
 }
 
 fn entry(exe: &Path) -> String {
     format!(
-        "[Desktop Entry]\nType=Application\nName=truekeys\nComment=Install truekeys and edit its key bindings\n{}\nIcon={APP_ID}\nTerminal=false\nCategories=Game;Utility;\nStartupWMClass={APP_ID}\n",
+        "[Desktop Entry]\nType=Application\nName=truekeys\nComment=安装 truekeys 并编辑按键绑定\n{}\nIcon={APP_ID}\nTerminal=false\nCategories=Game;Utility;\nStartupWMClass={APP_ID}\n",
         exec_line(exe)
     )
 }

@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Default keyboard and mouse bindings of truekeys, per player state.">
-<title>truekeys control map</title>
+<meta name="description" content="truekeys 在各玩家状态下的默认键盘与鼠标绑定。">
+<title>truekeys 按键图</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
@@ -115,8 +115,8 @@ body.shot h1 { font-size: 30px; }
 
 <div class="wrap">
   <header>
-    <h1>truekeys control map</h1>
-    <p class="lede">Default keyboard &amp; mouse bindings for each player state. Keys change meaning with what the player is doing, the same way the game's own controller layout does. Pick a state to relabel the board.</p>
+    <h1>truekeys 按键图</h1>
+    <p class="lede">各玩家状态下的默认键盘与鼠标绑定。按键含义会随玩家正在做的事而变化，就像游戏自带的手柄布局一样。选择一个状态即可重新标注按键板。</p>
   </header>
 
   <div class="tabs" role="tablist" id="tabs"></div>
@@ -133,7 +133,7 @@ body.shot h1 { font-size: 30px; }
       <div class="kb" id="kb"></div>
       <div class="mouse">
         <svg viewBox="0 0 170 250" role="img" aria-labelledby="mouse-title">
-          <title id="mouse-title">Mouse</title>
+          <title id="mouse-title">鼠标</title>
           <path id="m-body" d="M85 10 C40 10 18 45 18 100 L18 170 C18 215 48 240 85 240 C122 240 152 215 152 170 L152 100 C152 45 130 10 85 10 Z" fill="var(--cap-off)" stroke="var(--cap-edge)" stroke-width="2"/>
           <path id="m-left" d="M83 12 C42 14 20 46 20 100 L20 108 L83 108 Z" fill="var(--cap-off)" stroke="var(--cap-edge)" stroke-width="2"/>
           <path id="m-right" d="M87 12 C128 14 150 46 150 100 L150 108 L87 108 Z" fill="var(--cap-off)" stroke="var(--cap-edge)" stroke-width="2"/>
@@ -148,17 +148,17 @@ body.shot h1 { font-size: 30px; }
 
   <div class="lists" id="lists"></div>
 
-  <p class="foot">Everything here can be changed in <span class="kc">truekeys.ini</span> next to the game; saved changes apply within a second. Source and downloads: <a class="site-link" href="https://github.com/FiveNine/truekeys">github.com/FiveNine/truekeys</a>.</p>
+  <p class="foot">此处所有内容都可以在游戏旁的 <span class="kc">truekeys.ini</span> 中修改；保存的改动会在一秒内生效。源码与下载：<a class="site-link" href="https://github.com/FiveNine/truekeys">github.com/FiveNine/truekeys</a>。</p>
 </div>
 
 <script>
 const CATS = {
-  move:    { name: "Movement",        color: "var(--move)" },
-  action:  { name: "Actions",         color: "var(--action)" },
-  combat:  { name: "Combat",          color: "var(--combat)" },
-  vehicle: { name: "Vehicle",         color: "var(--vehicle)" },
-  camera:  { name: "Camera & HUD",    color: "var(--camera)" },
-  menu:    { name: "Menus & UI",      color: "var(--menu)" },
+  move:    { name: "移动",        color: "var(--move)" },
+  action:  { name: "动作",        color: "var(--action)" },
+  combat:  { name: "战斗",        color: "var(--combat)" },
+  vehicle: { name: "载具",        color: "var(--vehicle)" },
+  camera:  { name: "镜头与界面",  color: "var(--camera)" },
+  menu:    { name: "菜单与界面",  color: "var(--menu)" },
 };
 
 // Keyboard: [id, label, width]. "" id = spacer.
@@ -193,120 +193,120 @@ const PAD = [
 // Per state: keys { id: [label, cat] }, mouse { lmb, rmb, mmb, wheel, move }: [label, cat].
 const S = {};
 S.foot = {
-  name: "On foot", note: "The base layer for every other state. Tap Alt, then mouse up / down: trigger pressure (gym, minigames).",
+  name: "步行", note: "所有其他状态的基础层。轻按 Alt，再上下移动鼠标：调节扳机压力（健身房、小游戏）。",
   keys: {
-    W: ["Move", "move"], A: ["Move", "move"], S: ["Move", "move"], D: ["Move", "move"],
-    LShift: ["Sprint", "move"], Space: ["Jump / climb", "move"], LCtrl: ["Crouch", "move"], Backspace: ["Rest", "action"],
-    LAlt: ["Trigger pressure (tap)", "action"],
-    E: ["Interact / talk / loot", "action"], F: ["Enter vehicle", "action"], Q: ["Cover", "action"],
-    R: ["Reload / gun melee / grab (unarmed) / doors", "combat"], G: ["Quick throw", "combat"], T: ["Detonate", "combat"],
-    Tab: ["Weapon wheel (hold)", "combat"], X: ["Holster", "combat"], CapsLock: ["Focus mode", "combat"],
-    C: ["Look behind", "camera"], V: ["Camera view", "camera"], Z: ["Minimap (hold: nearby locations)", "camera"], B: ["Ping", "camera"],
-    N: ["Phone (hold: Waink app)", "menu"], M: ["Map", "menu"], Esc: ["Pause", "menu"], P: ["Pause", "menu"],
-    Up: ["Answer phone / scope", "action"], Left: ["Radio menu (hold)", "menu"], Right: ["Quick use item", "action"], Down: ["Drop weapon", "combat"],
-    "1": ["Unarmed", "combat"], "2": ["Melee", "combat"], "3": ["Sidearm", "combat"], "4": ["Binoculars / flashlight / rod", "combat"],
-    "5": ["Long gun", "combat"], "6": ["Other firearm / throwable", "combat"],
+    W: ["移动", "move"], A: ["移动", "move"], S: ["移动", "move"], D: ["移动", "move"],
+    LShift: ["冲刺", "move"], Space: ["跳跃 / 攀爬", "move"], LCtrl: ["下蹲", "move"], Backspace: ["休息", "action"],
+    LAlt: ["扳机压力（轻按）", "action"],
+    E: ["交互 / 交谈 / 搜刮", "action"], F: ["上车", "action"], Q: ["掩护", "action"],
+    R: ["换弹 / 枪械近战 / 抓取（空手）/ 开门", "combat"], G: ["快捷投掷", "combat"], T: ["引爆", "combat"],
+    Tab: ["武器轮盘（按住）", "combat"], X: ["收起武器", "combat"], CapsLock: ["专注模式", "combat"],
+    C: ["回望", "camera"], V: ["切换镜头", "camera"], Z: ["小地图（按住：附近地点）", "camera"], B: ["标记", "camera"],
+    N: ["手机（按住：Waink 应用）", "menu"], M: ["地图", "menu"], Esc: ["暂停", "menu"], P: ["暂停", "menu"],
+    Up: ["接电话 / 瞄准镜", "action"], Left: ["电台菜单（按住）", "menu"], Right: ["快捷使用物品", "action"], Down: ["丢弃武器", "combat"],
+    "1": ["空手", "combat"], "2": ["近战", "combat"], "3": ["副武器", "combat"], "4": ["望远镜 / 手电筒 / 鱼竿", "combat"],
+    "5": ["长枪", "combat"], "6": ["其他枪械 / 投掷物", "combat"],
   },
-  mouse: { lmb: ["Shoot (gun) / punch (no gun)", "combat"], rmb: ["Aim (hold)", "combat"], mmb: ["Look behind", "camera"], wheel: ["Previous / next weapon (no gadgets)", "combat"], move: ["Look around", "camera"] },
+  mouse: { lmb: ["射击（持枪）/ 出拳（无枪）", "combat"], rmb: ["瞄准（按住）", "combat"], mmb: ["回望", "camera"], wheel: ["上一把 / 下一把武器（跳过小工具）", "combat"], move: ["环顾四周", "camera"] },
 };
 S.aim = {
-  name: "Aiming", note: "While the right mouse button is held on foot. Keys not listed act as on foot. At the pool table A / D turn the shot, left click pulls the cue back, and with E held the mouse moves the point the cue hits.",
+  name: "瞄准", note: "步行时按住鼠标右键期间生效。未列出的按键沿用步行状态。在台球桌上，A / D 转动击球方向，左键向后拉杆，按住 E 时鼠标移动球杆击球点。",
   keys: {
-    W: ["Move", "move"], A: ["Move", "move"], S: ["Move", "move"], D: ["Move", "move"],
-    LShift: ["Steady aim", "combat"], X: ["Switch shoulder", "camera"], R: ["Reload", "combat"],
-    G: ["Greet (locked on) / quick throw", "action"], H: ["Dress (wardrobe) / taunt (locked on)", "action"], CapsLock: ["Focus mode", "combat"],
-    Space: ["Jump", "move"], LCtrl: ["Crouch", "move"], Q: ["Cover", "action"],
+    W: ["移动", "move"], A: ["移动", "move"], S: ["移动", "move"], D: ["移动", "move"],
+    LShift: ["稳定瞄准", "combat"], X: ["切换肩位", "camera"], R: ["换弹", "combat"],
+    G: ["打招呼（锁定时）/ 快捷投掷", "action"], H: ["换装（衣柜）/ 挑衅（锁定时）", "action"], CapsLock: ["专注模式", "combat"],
+    Space: ["跳跃", "move"], LCtrl: ["下蹲", "move"], Q: ["掩护", "action"],
   },
-  mouse: { lmb: ["Shoot", "combat"], rmb: ["Aim (held)", "combat"], mmb: ["Look behind", "camera"], wheel: ["Scope / binoculars zoom in / out", "camera"], move: ["Aim", "camera"] },
+  mouse: { lmb: ["射击", "combat"], rmb: ["瞄准（按住）", "combat"], mmb: ["回望", "camera"], wheel: ["瞄准镜 / 望远镜放大缩小", "camera"], move: ["瞄准", "camera"] },
 };
 S.wheel = {
-  name: "Weapon wheel", note: "While Tab is held. The mouse points at a slot.",
+  name: "武器轮盘", note: "按住 Tab 期间生效。鼠标指向槽位。",
   keys: {
-    Tab: ["Hold to keep open", "combat"], Q: ["Previous item in slot", "combat"], E: ["Next item in slot", "combat"],
-    R: ["Pills / suppressor", "action"], F: ["Adrenaline", "action"], LCtrl: ["Drop", "action"], LShift: ["Stats", "menu"],
-    Left: ["Tray left", "menu"], Right: ["Tray right", "menu"], Up: ["Flashlight / audio up", "action"], Down: ["Audio down", "action"],
+    Tab: ["按住以保持打开", "combat"], Q: ["槽位内上一件物品", "combat"], E: ["槽位内下一件物品", "combat"],
+    R: ["药片 / 消音器", "action"], F: ["肾上腺素", "action"], LCtrl: ["丢弃", "action"], LShift: ["属性", "menu"],
+    Left: ["托盘向左", "menu"], Right: ["托盘向右", "menu"], Up: ["手电筒 / 音频增大", "action"], Down: ["音频减小", "action"],
   },
-  mouse: { lmb: ["Equip hovered item (hold: customize)", "combat"], rmb: ["Weapons / items view", "menu"], mmb: ["—", ""], wheel: ["Worn item style", "action"], move: ["Point at a slot", "menu"] },
+  mouse: { lmb: ["装备悬停物品（按住：自定义）", "combat"], rmb: ["武器 / 物品视图", "menu"], mmb: ["—", ""], wheel: ["佩戴物品样式", "action"], move: ["指向槽位", "menu"] },
 };
 S.car = {
-  name: "Car & motorbike", note: "Any land vehicle. Q: radio menu. Tap Alt, then mouse up / down: how hard W presses (revving).",
+  name: "汽车与摩托车", note: "所有陆地载具。Q：电台菜单。轻按 Alt，再上下移动鼠标：W 的踩踏力度（轰油门）。",
   keys: {
-    W: ["Drive / throttle", "vehicle"], S: ["Brake / reverse", "vehicle"], A: ["Steer left", "vehicle"], D: ["Steer right", "vehicle"],
-    LAlt: ["Trigger pressure (tap)", "action"],
-    Space: ["Handbrake", "vehicle"], Num8: ["Lean forward (bike)", "vehicle"], Num5: ["Lean back (bike)", "vehicle"],
-    F: ["Exit vehicle", "action"], E: ["Lock on to a person (hold)", "action"], G: ["Horn", "vehicle"], H: ["Lights", "vehicle"], X: ["Duck", "vehicle"], B: ["Boost", "vehicle"],
-    Comma: ["Previous station", "menu"], Period: ["Next station", "menu"],
-    R: ["Vehicle melee / reload", "combat"], Tab: ["Weapon wheel (hold)", "combat"], Q: ["Radio menu (open / close)", "menu"],
-    Left: ["Indicator left", "vehicle"], Right: ["Indicator right", "vehicle"],
-    C: ["Look behind", "camera"], V: ["Camera view", "camera"], N: ["Phone (hold: Waink app)", "menu"], M: ["Map", "menu"], Esc: ["Pause", "menu"],
+    W: ["驾驶 / 油门", "vehicle"], S: ["刹车 / 倒车", "vehicle"], A: ["向左转向", "vehicle"], D: ["向右转向", "vehicle"],
+    LAlt: ["扳机压力（轻按）", "action"],
+    Space: ["手刹", "vehicle"], Num8: ["前倾（摩托）", "vehicle"], Num5: ["后倾（摩托）", "vehicle"],
+    F: ["下车", "action"], E: ["锁定人物（按住）", "action"], G: ["喇叭", "vehicle"], H: ["车灯", "vehicle"], X: ["低头躲避", "vehicle"], B: ["加速", "vehicle"],
+    Comma: ["上一电台", "menu"], Period: ["下一电台", "menu"],
+    R: ["载具近战 / 换弹", "combat"], Tab: ["武器轮盘（按住）", "combat"], Q: ["电台菜单（开 / 关）", "menu"],
+    Left: ["左转向灯", "vehicle"], Right: ["右转向灯", "vehicle"],
+    C: ["回望", "camera"], V: ["切换镜头", "camera"], N: ["手机（按住：Waink 应用）", "menu"], M: ["地图", "menu"], Esc: ["暂停", "menu"],
   },
-  mouse: { lmb: ["Shoot / E held: greet / radio menu: on-off", "combat"], rmb: ["Aim / E held: taunt / radio menu: hold + wheel = tabs", "combat"], mmb: ["Look behind", "camera"], wheel: ["Vehicle weapon / radio: station", "combat"], move: ["Look around", "camera"] },
+  mouse: { lmb: ["射击 / 按住 E：打招呼 / 电台菜单：开关", "combat"], rmb: ["瞄准 / 按住 E：挑衅 / 电台菜单：按住 + 滚轮切换标签", "combat"], mmb: ["回望", "camera"], wheel: ["载具武器 / 电台：切换电台", "combat"], move: ["环顾四周", "camera"] },
 };
 S.radio = {
-  name: "Radio menu", note: "In a car: Q opens it and it stays open while you drive (WASD still steer); Q again or getting out closes it. On foot: hold Left. The mouse works it, without shooting or aiming.",
+  name: "电台菜单", note: "车内：Q 打开后会一直保持，直到再次按 Q 或下车（WASD 仍可驾驶）。步行时按住左方向键。可用鼠标操作，不会射击或瞄准。",
   keys: {
-    Q: ["Close the radio menu", "menu"], R: ["View episodes (On Demand)", "menu"],
-    W: ["Drive", "vehicle"], S: ["Brake / reverse", "vehicle"], A: ["Steer left", "vehicle"], D: ["Steer right", "vehicle"],
-    Space: ["Handbrake", "vehicle"],
+    Q: ["关闭电台菜单", "menu"], R: ["查看选集（点播）", "menu"],
+    W: ["驾驶", "vehicle"], S: ["刹车 / 倒车", "vehicle"], A: ["向左转向", "vehicle"], D: ["向右转向", "vehicle"],
+    Space: ["手刹", "vehicle"],
   },
-  mouse: { lmb: ["Radio on / off", "menu"], rmb: ["Hold + wheel: Vehicle / Radio / On Demand", "menu"], mmb: ["—", ""], wheel: ["Previous / next station (episode list: up / down)", "menu"], move: ["Look around", "camera"] },
+  mouse: { lmb: ["收音机开 / 关", "menu"], rmb: ["按住 + 滚轮：载具 / 电台 / 点播", "menu"], mmb: ["—", ""], wheel: ["上一 / 下一电台（选集列表：上 / 下）", "menu"], move: ["环顾四周", "camera"] },
 };
 S.bicycle = {
-  name: "Bicycle", note: "On top of the car layout.",
+  name: "自行车", note: "在汽车布局基础上变化。",
   keys: {
-    W: ["Pedal", "vehicle"], S: ["Brake / reverse", "vehicle"], A: ["Steer left", "vehicle"], D: ["Steer right", "vehicle"],
-    Q: ["Rear brake", "vehicle"], LShift: ["Sprint", "vehicle"], H: ["Bell", "vehicle"], Space: ["Jump", "vehicle"],
-    Num8: ["Lean forward", "vehicle"], Num5: ["Lean back", "vehicle"], F: ["Get off", "action"],
+    W: ["踩踏板", "vehicle"], S: ["刹车 / 倒车", "vehicle"], A: ["向左转向", "vehicle"], D: ["向右转向", "vehicle"],
+    Q: ["后刹", "vehicle"], LShift: ["冲刺", "vehicle"], H: ["车铃", "vehicle"], Space: ["跳跃", "vehicle"],
+    Num8: ["前倾", "vehicle"], Num5: ["后倾", "vehicle"], F: ["下车", "action"],
   },
-  mouse: { lmb: ["Shoot", "combat"], rmb: ["Aim", "combat"], mmb: ["Look behind", "camera"], wheel: ["Weapon", "combat"], move: ["Look around", "camera"] },
+  mouse: { lmb: ["射击", "combat"], rmb: ["瞄准", "combat"], mmb: ["回望", "camera"], wheel: ["武器", "combat"], move: ["环顾四周", "camera"] },
 };
 S.boat = {
-  name: "Boat", note: "Driving a boat.",
+  name: "船只", note: "驾驶船只。",
   keys: {
-    W: ["Throttle", "vehicle"], S: ["Reverse", "vehicle"], A: ["Turn left", "vehicle"], D: ["Turn right", "vehicle"],
-    F: ["Exit", "action"], E: ["Lock on to a person (hold)", "action"], G: ["Horn", "vehicle"], R: ["Strafe", "vehicle"], X: ["Strafe right", "vehicle"],
-    C: ["Look behind", "camera"], V: ["Camera view", "camera"],
+    W: ["油门", "vehicle"], S: ["倒车", "vehicle"], A: ["左转", "vehicle"], D: ["右转", "vehicle"],
+    F: ["离开", "action"], E: ["锁定人物（按住）", "action"], G: ["喇叭", "vehicle"], R: ["横移", "vehicle"], X: ["向右横移", "vehicle"],
+    C: ["回望", "camera"], V: ["切换镜头", "camera"],
   },
-  mouse: { lmb: ["Shoot", "combat"], rmb: ["Aim", "combat"], mmb: ["Look behind", "camera"], wheel: ["Weapon", "combat"], move: ["Look around", "camera"] },
+  mouse: { lmb: ["射击", "combat"], rmb: ["瞄准", "combat"], mmb: ["回望", "camera"], wheel: ["武器", "combat"], move: ["环顾四周", "camera"] },
 };
 S.air = {
-  name: "Helicopter & plane", note: "Flying. Pitch and roll are on Num 8 / 5 / 4 / 6 (NumLock on); the arrow keys keep their D-pad jobs.",
+  name: "直升机与飞机", note: "飞行。俯仰和横滚在小键盘 8 / 5 / 4 / 6 上（需开启 NumLock）；方向键保留十字键功能。",
   keys: {
-    W: ["Throttle up", "vehicle"], S: ["Throttle down", "vehicle"], A: ["Rudder left", "vehicle"], D: ["Rudder right", "vehicle"],
-    Num8: ["Pitch down", "vehicle"], Num5: ["Pitch up", "vehicle"], Num4: ["Roll left", "vehicle"], Num6: ["Roll right", "vehicle"],
-    Num7: ["Target left", "combat"], Num9: ["Target right", "combat"], E: ["Vertical flight mode", "vehicle"],
-    F: ["Exit / bail out", "action"], C: ["Look behind", "camera"], V: ["Camera view", "camera"],
+    W: ["油门增大", "vehicle"], S: ["油门减小", "vehicle"], A: ["方向舵向左", "vehicle"], D: ["方向舵向右", "vehicle"],
+    Num8: ["俯冲", "vehicle"], Num5: ["拉升", "vehicle"], Num4: ["左滚", "vehicle"], Num6: ["右滚", "vehicle"],
+    Num7: ["目标向左", "combat"], Num9: ["目标向右", "combat"], E: ["垂直飞行模式", "vehicle"],
+    F: ["离开 / 跳伞", "action"], C: ["回望", "camera"], V: ["切换镜头", "camera"],
   },
-  mouse: { lmb: ["Shoot", "combat"], rmb: ["Aim", "combat"], mmb: ["Look behind", "camera"], wheel: ["Aircraft weapon", "combat"], move: ["Look around", "camera"] },
+  mouse: { lmb: ["射击", "combat"], rmb: ["瞄准", "combat"], mmb: ["回望", "camera"], wheel: ["飞行器武器", "combat"], move: ["环顾四周", "camera"] },
 };
 S.parachute = {
-  name: "Parachute", note: "Skydiving and gliding.",
+  name: "跳伞", note: "跳伞与滑翔。",
   keys: {
-    W: ["Pitch forward", "move"], S: ["Pitch back", "move"], A: ["Turn left", "move"], D: ["Turn right", "move"],
-    Space: ["Deploy / smoke", "action"], F: ["Detach", "action"], Tab: ["Holster", "combat"],
-    Q: ["Left brake", "move"], E: ["Right brake", "move"],
+    W: ["向前俯冲", "move"], S: ["向后仰", "move"], A: ["左转", "move"], D: ["右转", "move"],
+    Space: ["开伞 / 烟雾", "action"], F: ["脱离", "action"], Tab: ["收起武器", "combat"],
+    Q: ["左刹车", "move"], E: ["右刹车", "move"],
   },
-  mouse: { lmb: ["—", ""], rmb: ["—", ""], mmb: ["Look behind", "camera"], wheel: ["—", ""], move: ["Look around", "camera"] },
+  mouse: { lmb: ["—", ""], rmb: ["—", ""], mmb: ["回望", "camera"], wheel: ["—", ""], move: ["环顾四周", "camera"] },
 };
 S.lockpick = {
-  name: "Lockpicking", note: "Slim jim and hotwire minigames: W A S D is the left stick, the mouse the right stick. Snap gun: the mouse is its stick, left click the trigger.",
+  name: "撬锁", note: "撬锁片和短接点火小游戏：W A S D 是左摇杆，鼠标是右摇杆。开锁枪：鼠标就是它的摇杆，左键是扳机。",
   keys: {
-    W: ["Left stick up", "move"], A: ["Left stick left", "move"], S: ["Left stick down", "move"], D: ["Left stick right", "move"],
-    LShift: ["Left stick click", "action"], C: ["Right stick click", "action"], X: ["Abort", "menu"],
+    W: ["左摇杆向上", "move"], A: ["左摇杆向左", "move"], S: ["左摇杆向下", "move"], D: ["左摇杆向右", "move"],
+    LShift: ["左摇杆按下", "action"], C: ["右摇杆按下", "action"], X: ["中止", "menu"],
   },
-  mouse: { lmb: ["Snap gun: trigger", "action"], rmb: ["—", ""], mmb: ["—", ""], wheel: ["—", ""], move: ["Right stick / snap gun", "move"] },
+  mouse: { lmb: ["开锁枪：扳机", "action"], rmb: ["—", ""], mmb: ["—", ""], wheel: ["—", ""], move: ["右摇杆 / 开锁枪", "move"] },
 };
 S.menu = {
-  name: "Menus & map", note: "Pause menu, settings, the map, shops and the phone. In menus the item under the mouse gets the focus and a click picks it. In Settings, click < or > to change a value (hold to repeat), drag along a 1-10 bar, or drag the scrollbar right of the list. On the map the mouse moves the cursor; a click sets a waypoint, hold the left button and drag to move the map with it; side buttons switch tabs.",
+  name: "菜单与地图", note: "暂停菜单、设置、地图、商店和手机。菜单中鼠标所指项目获得焦点，点击即可选择。在设置中，点击 < 或 > 改变数值（按住可连续变化），在 1-10 的条上拖动，或拖动列表右侧的滚动条。地图上鼠标移动光标；单击设置路径点，按住左键拖动可移动地图；侧键切换标签页。",
   keys: {
-    W: ["Navigate / pan map", "menu"], A: ["Navigate / pan map", "menu"], S: ["Navigate / pan map", "menu"], D: ["Navigate / pan map", "menu"],
-    Up: ["Navigate", "menu"], Down: ["Navigate", "menu"], Left: ["Navigate / value down", "menu"], Right: ["Navigate / value up", "menu"],
-    Enter: ["Accept", "menu"], Space: ["Accept", "menu"], LCtrl: ["Back", "menu"], Esc: ["Back / pause", "menu"], Backspace: ["Back", "menu"],
-    Q: ["Previous tab", "menu"], E: ["Next tab", "menu"], PageUp: ["Previous sub-tab", "menu"], PageDown: ["Next sub-tab", "menu"],
-    R: ["Option / add marker", "menu"], Y: ["Extra option", "menu"], Tab: ["Extra option", "menu"], Delete: ["Delete", "menu"],
-    C: ["Recenter map", "camera"], V: ["2D map view", "camera"], M: ["Select / close map", "menu"],
+    W: ["导航 / 平移地图", "menu"], A: ["导航 / 平移地图", "menu"], S: ["导航 / 平移地图", "menu"], D: ["导航 / 平移地图", "menu"],
+    Up: ["导航", "menu"], Down: ["导航", "menu"], Left: ["导航 / 数值减小", "menu"], Right: ["导航 / 数值增大", "menu"],
+    Enter: ["确认", "menu"], Space: ["确认", "menu"], LCtrl: ["返回", "menu"], Esc: ["返回 / 暂停", "menu"], Backspace: ["返回", "menu"],
+    Q: ["上一标签页", "menu"], E: ["下一标签页", "menu"], PageUp: ["上一子标签页", "menu"], PageDown: ["下一子标签页", "menu"],
+    R: ["选项 / 添加标记", "menu"], Y: ["额外选项", "menu"], Tab: ["额外选项", "menu"], Delete: ["删除", "menu"],
+    C: ["地图回中", "camera"], V: ["2D 地图视图", "camera"], M: ["选择 / 关闭地图", "menu"],
   },
-  mouse: { lmb: ["Pick the item / Settings: < > and bars / map: waypoint, drag", "menu"], rmb: ["Back", "menu"], mmb: ["Map: add marker", "menu"], wheel: ["Menus: up / down; map: zoom at the cursor", "camera"], move: ["Menu pointer / map cursor", "menu"] },
+  mouse: { lmb: ["选择项目 / 设置：< > 与滑动条 / 地图：路径点、拖动", "menu"], rmb: ["返回", "menu"], mmb: ["地图：添加标记", "menu"], wheel: ["菜单：上 / 下；地图：以光标为中心缩放", "camera"], move: ["菜单指针 / 地图光标", "menu"] },
 };
 const ORDER = ["foot", "aim", "wheel", "car", "radio", "bicycle", "boat", "air", "parachute", "lockpick", "menu"];
 
@@ -384,7 +384,7 @@ function show(id) {
     node.setAttribute("stroke-width", on ? "3" : "2");
   }
   const ml = document.getElementById("mouse-list"); ml.innerHTML = "";
-  for (const [p, label] of [["lmb", "Left"], ["rmb", "Right"], ["mmb", "Middle"], ["wheel", "Wheel"], ["move", "Move"]]) {
+  for (const [p, label] of [["lmb", "左键"], ["rmb", "右键"], ["mmb", "中键"], ["wheel", "滚轮"], ["move", "移动"]]) {
     const b = st.mouse[p]; if (!b || !b[1]) continue;
     const d = document.createElement("div");
     d.innerHTML = `<b></b><span></span>`; d.firstChild.textContent = label; d.lastChild.textContent = b[0];
@@ -395,7 +395,7 @@ function show(id) {
   const lists = document.getElementById("lists"); lists.innerHTML = "";
   const groups = {};
   for (const [kid, [label, cat]] of Object.entries(st.keys)) (groups[cat] ||= []).push([NAMES[kid] || kid, label]);
-  const mouseNames = { lmb: "Left click", rmb: "Right click", mmb: "Middle click", wheel: "Wheel", move: "Mouse" };
+  const mouseNames = { lmb: "左键", rmb: "右键", mmb: "中键", wheel: "滚轮", move: "鼠标" };
   for (const [p, b] of Object.entries(st.mouse)) if (b && b[1]) (groups[b[1]] ||= []).push([mouseNames[p], b[0]]);
   for (const cat of Object.keys(CATS)) {
     if (!groups[cat]) continue;
